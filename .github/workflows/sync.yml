@@ -136,7 +136,7 @@ jobs:
 
       - name: Set up uv
         if: steps.venv.outputs.cache-hit != 'true'
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
 
       - name: Install dependencies
         if: steps.venv.outputs.cache-hit != 'true'

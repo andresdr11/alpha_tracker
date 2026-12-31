@@ -262,7 +262,7 @@ jobs:
 
       - name: Upload generated data (debug artifact)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           # Uno por usuario: con un nombre fijo, la segunda tarea de la
           # matriz falla al subir el suyo.

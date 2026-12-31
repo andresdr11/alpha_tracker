@@ -1,0 +1,42 @@
+name: Bug report
+description: Something shows a wrong number, breaks, or fails to sync
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real financial data**: no statements, no balances, no account numbers.
+        Describe differences as percentages, or use made-up numbers.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - A number is wrong (value, P&L, return…)
+        - The sync fails
+        - The app (UI)
+        - A broker connection
+        - Install / self-hosting
+    validations:
+      required: true
+  - type: dropdown
+    id: broker
+    attributes:
+      label: Broker
+      multiple: true
+      options: [DEGIRO, Interactive Brokers, MyInvestor, Other]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or sync status (remove anything personal)
+      render: text

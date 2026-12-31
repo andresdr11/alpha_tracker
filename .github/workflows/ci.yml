@@ -1,0 +1,66 @@
+name: CI
+
+# Las mismas comprobaciones que se hacen en local antes de subir un cambio:
+# pruebas del frontend, tipos, lint, y las del motor, los adaptadores y el sync
+# incremental (sin red ni kernel). No compila (`next build`) a proposito: eso lo hace el
+# despliegue.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web (pruebas, tipos, lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx eslint src
+
+  motor:
+    name: Motor y adaptadores (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Solo stdlib. Falla si se anade una migracion y no se regenera el fichero unico.
+      - name: SQL de instalacion al dia
+        run: python tools/sql_unico.py --mirar
+
+      - uses: astral-sh/setup-uv@v5
+
+      - run: uv pip install --system -r scripts/requirements.txt
+
+      - name: Pruebas del motor y los adaptadores
+        run: python -m unittest discover -s notebook -p "test_*.py"
+
+      - name: Pruebas del sync incremental
+        run: python -m unittest discover -s scripts -p "test_*.py"

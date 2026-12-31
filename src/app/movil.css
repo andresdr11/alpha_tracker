@@ -1,0 +1,2143 @@
+/* ============================================================
+   Vista movil (menos de 768px). Decisiones 0009 (que es y que reglas tiene) y
+   0013 (el diseño Orbita: el planeta y el cristal, en `orbita.css`).
+
+   Fichero aparte a proposito: nada de aqui toca el escritorio. Va SIN capa, asi
+   que gana a las utilidades de Tailwind y a la capa `components`.
+
+   Todos los colores de la vista movil viven en el primer bloque. Los componentes
+   solo leen variables.
+   ============================================================ */
+
+@media (max-width: 767.98px) {
+  /* `html:root` y no `:root`: tiene que ganar tambien a las clases de next/font
+     que definen --font-space-grotesk y --font-dm-sans en <html>. */
+  html:root {
+    color-scheme: dark;
+
+    /* Planos opacos: hojas, menus y desplegables que tapan lo de debajo. */
+    --bg: #000000;
+    --surface: #14171d;
+    --surface-2: #22262e;
+    --surface-50: rgba(255, 255, 255, 0.06);
+    --surface-2-55: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --glow: transparent;
+
+    /* Las cajas de dentro de una tarjeta, campos e interruptores. */
+    --vidrio: rgba(255, 255, 255, 0.07);
+    --vidrio-borde: rgba(255, 255, 255, 0.14);
+    --vidrio-linea: rgba(255, 255, 255, 0.08);
+    --vidrio-pastilla: rgba(255, 255, 255, 0.1);
+
+    /* La tarjeta: cristal ahumado. El fondo doblado de detras lo pinta `Cielo`. */
+    --caja: rgba(11, 13, 18, 0.5);
+    --caja-r: 26px;
+    --caja-reflejo: linear-gradient(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 60px);
+    --caja-sombra: none;
+
+    /* Botones neutros: cristal con el brillo arriba. */
+    --vidrio-boton: radial-gradient(80% 44% at 50% 4%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.05) 80%, transparent), rgba(255, 255, 255, 0.08);
+    --brillo-boton: 0 8px 22px rgba(0, 0, 0, 0.28);
+
+    /* Interruptores segmentados: un carril hundido. */
+    --carril: rgba(0, 0, 0, 0.34);
+    --carril-sombra: inset 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+
+    --text: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.74);
+    --text-dim: rgba(255, 255, 255, 0.58);
+    --texto-pastilla: #eceef1;
+
+    /* Rendimiento: verde para ganar, rojo igual de intenso para perder. Solo eso. */
+    --pos: #3ddf8d;
+    --pos-2: #6ef0b0;
+    --pos-dim: rgba(47, 224, 139, 0.14);
+    --neg: #ff5f76;
+    --neg-2: #ff8296;
+    --neg-dim: rgba(255, 77, 106, 0.16);
+
+    /* Ambar: el indice de comparacion, los dividendos y los avisos. */
+    --alpha: #ffc45c;
+    --alpha-dim: rgba(242, 184, 75, 0.14);
+    --alpha-brillo: rgba(242, 184, 75, 0.7);
+    --sobre-alpha: #07070f;
+
+    /* Contributions: lo que entra en azul y lo que sale en rojo. Tokens aparte de --pos/--neg: meter dinero no es ganarlo. */
+    --entra: #6fb0ff;
+    --entra-texto: #9cc7ff;
+    --sale: #ff4d6a;
+    --sale-texto: #ff7f95;
+
+    /* El acento: avatar, boton principal, rango y pestaña activos. */
+    --accent: #e8eaee;
+    --accent-2: #b9bec6;
+    --accent-dim: rgba(255, 255, 255, 0.12);
+    --accent-tinte: rgba(255, 255, 255, 0.16);
+    --sobre-accent: #07080a;
+    --degradado-accent: linear-gradient(#ffffff, #eff1f4 48%, #dce0e6 50%, #f3f4f6);
+    --brillo-accent: 0 5px 14px rgba(0, 0, 0, 0.35);
+    /* La pildora activa de un interruptor: cristal claro. */
+    --pildora: radial-gradient(80% 50% at 50% 5%, rgba(255, 255, 255, 0.4), transparent), rgba(255, 255, 255, 0.17);
+    --sombra-texto: 0 1px 2px rgba(0, 0, 0, 0.45);
+
+    /* El brillo de los logos y las burbujas. */
+    --brillo-logo: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.07) 47%, rgba(255, 255, 255, 0) 49%);
+    --brillo-logo-borde: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+    --brillo-burbuja: radial-gradient(60% 34% at 42% 12%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 100%);
+    --brillo-burbuja-borde: inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -8px 14px rgba(0, 0, 0, 0.3);
+    --cinta: rgba(14, 15, 18, 0.5);
+
+    --barra-fondo: rgba(12, 13, 16, 0.88);
+    --tira-solido: #17181c;
+    --barra-estado: rgba(0, 0, 0, 0.55);
+    --aviso-fondo: rgba(18, 20, 23, 0.5);
+    --velo: rgba(0, 0, 0, 0.42);
+
+    --r-grande: 24px;
+    --r-media: 22px;
+    --r-chica: 16px;
+
+    --font-space-grotesk: var(--font-hanken), -apple-system, system-ui, sans-serif;
+    --font-dm-sans: var(--font-hanken), -apple-system, system-ui, sans-serif;
+  }
+
+  html {
+    background: var(--bg);
+  }
+
+  /* Transparente: detras de todo va el cielo (`.m-cielo`, orbita.css). */
+  body {
+    position: relative;
+    background: none;
+    font-optical-sizing: auto;
+  }
+
+  /* La franja de la hora de iOS: con la barra de estado translucida, lo que sube
+     al hacer scroll pasaria por debajo del reloj. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 49;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--barra-estado);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    /* Se desvanece por abajo: con un canto recto se veia un corte bajo la
+       Dynamic Island. */
+    -webkit-mask-image: linear-gradient(#000 55%, transparent);
+    mask-image: linear-gradient(#000 55%, transparent);
+  }
+
+  /* La pantalla de arranque (Arranque.tsx). La entrada dura 1,15 s: si se cambia,
+     cambiar MINIMO_MS en lib/arranque.ts. La ultima animacion es la red de seguridad:
+     sin JavaScript no se queda tapando la app para siempre. */
+  .m-arranque {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    background: #000;
+    touch-action: none;
+    animation: m-arranque-red 1ms 9s forwards;
+  }
+  .m-arranque-marca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    fill: #fff;
+  }
+  .m-arranque-trazo {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: m-arranque-traza 720ms var(--ease-work) forwards;
+  }
+  .m-arranque-relleno {
+    opacity: 0;
+    animation: m-arranque-aparece 380ms var(--ease-enter) 520ms forwards;
+  }
+  .m-arranque-nombre {
+    opacity: 0;
+    animation: m-arranque-sube 460ms var(--ease-enter) 640ms forwards;
+  }
+  .m-arranque-sale {
+    pointer-events: none;
+    animation: m-arranque-sale 380ms var(--ease-work) forwards;
+  }
+  .m-arranque-sale .m-arranque-marca {
+    animation: m-arranque-crece 380ms var(--ease-work) forwards;
+  }
+  @keyframes m-arranque-traza {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes m-arranque-aparece {
+    to { opacity: 1; }
+  }
+  @keyframes m-arranque-sube {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes m-arranque-sale {
+    to { opacity: 0; }
+  }
+  @keyframes m-arranque-crece {
+    to { transform: scale(1.08); }
+  }
+  @keyframes m-arranque-red {
+    from, to { opacity: 0; visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-arranque-trazo { animation: none; stroke-dashoffset: 0; }
+    .m-arranque-relleno,
+    .m-arranque-nombre { animation: none; opacity: 1; }
+    .m-arranque-sale .m-arranque-marca { animation: none; }
+  }
+
+  /* Chasis: tarjeta oscura sin borde y sin respuesta al puntero. */
+  .card,
+  .card:hover {
+    border: 0;
+    border-radius: var(--caja-r);
+    background: var(--caja-reflejo), var(--caja);
+    box-shadow: var(--caja-sombra);
+  }
+  .pos-head {
+    background: none;
+  }
+  .pos-head::before {
+    display: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline-color: var(--accent);
+  }
+
+  /* Por debajo de 16px iOS amplia la pagina al enfocar un campo. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* La tira de indices es de escritorio: en movil los mercados se abren con el sol o la
+     luna de junto a la cifra. Sin ella, tampoco se le reserva sitio. */
+  .tira {
+    display: none;
+  }
+  .pagina-tira[data-tira] {
+    --tira-h: 0px;
+  }
+
+  /* Texto suelto sobre la parte gris del fondo: los grises ahi no se leen. */
+  .m-sobre-cielo :is(a, h1, p, div, span:not([class*="rounded"])) {
+    color: var(--texto-pastilla);
+    text-shadow: var(--sombra-texto);
+  }
+
+  /* El estado (sync parado, datos atrasados) como franja de cristal. */
+  .m-aviso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--vidrio-borde);
+    border-radius: var(--r-chica);
+    background: var(--aviso-fondo);
+    padding: 8px 12px;
+    line-height: 1.45;
+  }
+  .m-aviso > div {
+    width: auto;
+    justify-content: flex-start;
+  }
+
+  /* ── Tarjeta del valor ──────────────────────────────────── */
+  .m-tarjeta {
+    border-radius: var(--caja-r);
+    background: var(--caja-reflejo), var(--caja);
+    padding: 22px 20px 14px;
+  }
+  /* El tramo que no se toca se atenua; con movimiento reducido, sin transicion. */
+  .rh-tramo {
+    transition: opacity 0.15s var(--ease-work);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rh-tramo {
+      transition: none;
+    }
+  }
+
+  /* ── Lista de posiciones ────────────────────────────────── */
+  .m-seccion {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 6px 8px 10px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+    color: var(--text);
+  }
+  .m-seccion span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .m-filas {
+    border-radius: var(--caja-r);
+    background: var(--caja-reflejo), var(--caja);
+    box-shadow: var(--caja-sombra);
+    padding: 4px 18px;
+  }
+  .m-filas li + li {
+    border-top: 1px solid var(--vidrio-linea);
+  }
+  /* Alto fijo: el paso de una fila (65px + su linea) tiene que ser el mismo en todos
+     los moviles, porque el grafico de Home se redondea a multiplos de el. */
+  .m-fila-pos {
+    display: flex;
+    height: 65px;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    color: var(--text);
+  }
+  .m-logo {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent-tinte), var(--accent-dim));
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--texto-pastilla);
+  }
+  .m-logo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--brillo-logo);
+    box-shadow: var(--brillo-logo-borde);
+    pointer-events: none;
+  }
+  .m-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #fff;
+  }
+
+  /* ── Performance ────────────────────────────────────────── */
+  .m-indice-punto {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--alpha);
+  }
+
+  /* ── El resto de secciones, con el mismo lenguaje ──────── */
+  /* Barra de acento de los titulos de seccion: la de la tarjeta de rendimiento. */
+  .card .h-3.w-0\.5 {
+    width: 3px;
+    height: 17px;
+    border-radius: 2px;
+  }
+  .card h2.font-display,
+  .card h3.font-display {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  /* Cifras de las tarjetas: 800, como el bento. */
+  .card .font-display.tnum,
+  .card .font-display.font-600:not(h2):not(h3) {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  /* Etiquetas en versales: las del bento. */
+  .card [class*="uppercase"] {
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  /* Cajas de dentro de una tarjeta: cristal, como las fichas de Performance. */
+  .card [class*="bg-bg/30"],
+  .card [class*="bg-surface/60"] {
+    border-color: var(--vidrio-borde) !important;
+    border-radius: var(--r-chica) !important;
+    background: var(--vidrio) !important;
+  }
+  /* Interruptores con pildora deslizante dentro de una tarjeta. */
+  .card [role="tablist"][class*="border"] {
+    border-color: transparent;
+    border-radius: 12px;
+    background: var(--carril);
+    box-shadow: var(--carril-sombra);
+  }
+  .card [role="tablist"] > span[aria-hidden] {
+    border-radius: 10px !important;
+    background: var(--degradado-accent) !important;
+    box-shadow: var(--brillo-accent);
+  }
+  .card [role="tablist"] button[aria-selected="true"] {
+    color: var(--sobre-accent) !important;
+  }
+  /* Botones de rango o filtro sueltos: el activo, en el degradado del acento. */
+  .card button[style*="surface-2"] {
+    border-radius: 10px !important;
+    box-shadow: var(--brillo-accent);
+    background: var(--degradado-accent) !important;
+    color: var(--sobre-accent) !important;
+  }
+  /* La cabecera fija de la tabla de contribuciones, sin el plano azul. */
+  .card .sticky.bg-surface {
+    border-color: var(--vidrio-linea);
+    background: transparent;
+  }
+  /* Campos de texto: cristal. */
+  .card input[type="search"],
+  .card input[type="text"] {
+    border-color: var(--vidrio-borde);
+    border-radius: 12px;
+    background: var(--vidrio);
+  }
+
+  /* En movil la lista de contribuciones no tiene scroll propio: sin el
+     difuminado que avisaba de que habia mas. */
+  .atr-fade::after {
+    display: none;
+  }
+
+  /* ── Returns (meses) ────────────────────────────────────── */
+  /* Interruptor: un carril hundido y el activo en cristal claro. */
+  .m-seg {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: var(--carril);
+    box-shadow: var(--carril-sombra);
+    padding: 3px;
+    scrollbar-width: none;
+  }
+  .m-seg::-webkit-scrollbar {
+    display: none;
+  }
+  .m-seg button {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 auto;
+    border-radius: 999px;
+    padding: 9px 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition:
+      background-color var(--dur-pill) var(--ease-work),
+      color var(--dur-pill) var(--ease-work);
+  }
+  .m-seg button[aria-pressed="true"] {
+    background: var(--pildora);
+    color: var(--text);
+  }
+  /* ── Monthly returns: tarjeta plegable (17/12/2026) ─────── */
+  .m-ret {
+    padding: 0 20px;
+  }
+  .m-ret-cabecera {
+    display: flex;
+    width: 100%;
+    min-height: 76px;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0;
+  }
+  .m-ret-titulo {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .m-ret-sub {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-ret-sub b {
+    font-weight: 700;
+  }
+  .m-ret-barritas {
+    display: flex;
+    width: 84px;
+    height: 34px;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .m-ret-barritas i {
+    display: block;
+    width: 3.5px;
+    border-radius: 2px;
+  }
+  .m-ret-barritas i[data-vacio] {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    opacity: 0.5;
+  }
+  .m-ret-chevron {
+    flex: none;
+    color: var(--text-muted);
+    transition: transform var(--dur-pill) var(--ease-work);
+  }
+  .m-ret-cabecera[aria-expanded="true"] .m-ret-chevron {
+    transform: rotate(180deg);
+  }
+  /* El cuerpo se pliega de verdad: la altura va de 0fr a 1fr (sin medirla a mano) y,
+     ya abierto, entra en cascada: primero los controles, luego las casillas en
+     diagonal (fila + columna) y por ultimo el pie. Mismo escalonado y mismo easing
+     que las tiles de KPI y las celdas de rejilla; el techo de 900ms se cumple de
+     sobra (la ultima casilla arranca a 295ms). Cerrado, el cuerpo queda `inert` y
+     oculto: ni foco ni lectores de pantalla llegan a el. */
+  .m-ret {
+    --dur-despliega: 420ms;
+    /* Al abrir, la tarjeta se asoma entera por encima de la barra inferior. */
+    scroll-margin-bottom: 128px;
+  }
+  .m-ret-envoltorio {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--dur-despliega) var(--ease-work),
+      visibility 0s linear var(--dur-despliega);
+  }
+  .m-ret-envoltorio[data-abierta="true"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows var(--dur-despliega) var(--ease-work),
+      visibility 0s;
+  }
+  .m-ret-cuerpo {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .m-ret-cuerpo-in {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 16px 0 18px;
+  }
+  @keyframes m-ret-abre {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes m-ret-mes-entra {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+    }
+  }
+  @keyframes m-ret-barra {
+    from {
+      opacity: 0;
+      transform: scaleY(0);
+    }
+  }
+  .m-ret-envoltorio[data-abierta="true"] .m-ret-controles {
+    animation: m-ret-abre var(--dur-pill) var(--ease-enter) both;
+  }
+  .m-ret-envoltorio[data-abierta="true"] .m-ret-mes {
+    animation: m-ret-mes-entra 380ms var(--ease-enter) both;
+    animation-delay: calc(70ms + var(--d, 0) * 45ms);
+  }
+  .m-ret-envoltorio[data-abierta="true"] .m-ret-pie {
+    animation: m-ret-abre var(--dur-pill) var(--ease-enter) 330ms both;
+  }
+  /* Las doce barritas vuelven a crecer desde su linea central, de izquierda a derecha. */
+  .m-ret-barritas[data-anima] i {
+    animation: m-ret-barra 420ms var(--ease-enter) both;
+    animation-delay: calc(80ms + var(--i, 0) * 24ms);
+  }
+  .m-ret-controles {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-ret-seg {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    border-radius: 999px;
+    background: var(--carril);
+    box-shadow: var(--carril-sombra);
+    padding: 3px;
+  }
+  /* Con muchos años el selector se desplaza por dentro: la pagina nunca. */
+  .m-ret-años {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .m-ret-años::-webkit-scrollbar {
+    display: none;
+  }
+  .m-ret-seg button {
+    min-width: 44px;
+    min-height: 44px;
+    flex: none;
+    border-radius: 999px;
+    padding: 0 11px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--dur-pill) var(--ease-work),
+      color var(--dur-pill) var(--ease-work);
+  }
+  .m-ret-seg button[aria-pressed="true"] {
+    background: var(--pildora);
+    color: var(--text);
+  }
+  .m-ret-rejilla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  /* El tinte crece con el tamaño del mes (--t, de 0 a 1 contra el mayor del año). */
+  .m-ret-mes {
+    display: flex;
+    min-height: 60px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 2px transparent;
+    transition:
+      background-color var(--dur-pill) var(--ease-work),
+      box-shadow var(--dur-pill) var(--ease-work);
+  }
+  /* Cristal teñido: el mes mas grande del año lleva el color casi entero y los demas,
+     menos cuanto mas pequeños (--t, de 0 a 1 contra el mayor). */
+  .m-ret-mes[data-signo] {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.14), transparent 55%),
+      color-mix(in srgb, var(--c) calc(12% + var(--t) * 48%), transparent);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3);
+  }
+  .m-ret-mes[data-signo="mas"] {
+    --c: var(--pos);
+  }
+  .m-ret-mes[data-signo="menos"] {
+    --c: var(--neg);
+  }
+  .m-ret-mes[data-signo][aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+  .m-ret-mes:disabled {
+    cursor: default;
+  }
+  .m-ret-mes-nombre {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .m-ret-mes-valor {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-ret-mes:disabled .m-ret-mes-valor {
+    color: var(--text-dim);
+  }
+  .m-ret-detalle {
+    display: flex;
+    gap: 8px;
+    animation: m-ret-abre var(--dur-pill) var(--ease-enter) both;
+  }
+  .m-ret-detalle > div {
+    min-width: 0;
+    flex: 1;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 9px 10px;
+  }
+  .m-ret-detalle span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .m-ret-detalle b {
+    display: block;
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-ret-pie {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-ret-pie b {
+    font-weight: 700;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-ret-envoltorio,
+    .m-ret-envoltorio[data-abierta="true"] {
+      transition: none;
+    }
+    .m-ret-envoltorio[data-abierta="true"] .m-ret-controles,
+    .m-ret-envoltorio[data-abierta="true"] .m-ret-mes,
+    .m-ret-envoltorio[data-abierta="true"] .m-ret-pie,
+    .m-ret-barritas[data-anima] i,
+    .m-ret-detalle {
+      animation: none;
+    }
+    .m-ret-chevron,
+    .m-ret-mes,
+    .m-ret-seg button {
+      transition: none;
+    }
+  }
+
+  /* ── Attribution: el podio ──────────────────────────────── */
+  /* Al desplegarse, Attribution sube hasta arriba: bajo el notch y la tira de indices. */
+  .m-atr {
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 66px);
+  }
+  /* Attribution plegable: las caras de las tres primeras, solapadas, en la cabecera. */
+  .m-atr-caras {
+    display: flex;
+    flex: none;
+    padding-left: 8px;
+  }
+  .m-atr-caras .m-podio-logo-chico {
+    width: 28px;
+    height: 28px;
+    margin-left: -8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--surface);
+    font-size: 10px;
+  }
+  /* Dentro de la tarjeta cada bloque del podio trae su propio margen. */
+  .m-atr-cuerpo {
+    gap: 0;
+  }
+  .m-atr-cuerpo .m-podio-partes {
+    margin-top: 0;
+  }
+  .m-podio-partes {
+    display: flex;
+    gap: 0;
+    margin-top: 16px;
+    border-radius: 999px;
+    background: var(--carril);
+    box-shadow: var(--carril-sombra);
+    padding: 4px;
+  }
+  .m-podio-partes button {
+    display: flex;
+    min-width: 0;
+    min-height: 40px;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto-pastilla);
+    transition: background-color var(--dur-pill) var(--ease-work);
+  }
+  .m-podio-partes button[aria-pressed="true"] {
+    background: var(--pildora);
+    color: var(--text);
+  }
+  .m-podio {
+    position: relative;
+    margin-top: 8px;
+  }
+  .m-podio-fila {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .m-podio-col {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+  }
+  .m-podio-cara {
+    display: flex;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    animation: m-podio-aparece 0.5s ease calc(var(--d) + 0.15s) both;
+  }
+  .m-podio-logo,
+  .m-podio-logo-chico {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #fff;
+  }
+  .m-podio-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 8px 16px rgba(0, 0, 0, 0.4);
+    font-size: 15px;
+  }
+  .m-podio-logo-chico {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 12px;
+  }
+  .m-podio-logo img,
+  .m-podio-logo-chico img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #fff;
+  }
+  .m-podio-logo,
+  .m-podio-logo-chico {
+    position: relative;
+  }
+  .m-podio-logo::after,
+  .m-podio-logo-chico::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--brillo-logo);
+    box-shadow: var(--brillo-logo-borde);
+    pointer-events: none;
+  }
+  .m-podio-nombre {
+    max-width: 100%;
+    margin-top: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .m-podio-pedestal {
+    position: relative;
+    display: flex;
+    width: 100%;
+    margin-top: 8px;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 14px 14px 5px 5px;
+    padding-top: 8px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -12px 20px rgba(0, 0, 0, 0.2),
+      0 10px 22px rgba(0, 0, 0, 0.35);
+    transition: height 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: m-podio-sube 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both;
+  }
+  .m-podio-destello {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.4) 44%, rgba(255, 255, 255, 0) 60%);
+    pointer-events: none;
+  }
+  .m-podio-puesto {
+    position: relative;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.6),
+      0 -1px 0 rgba(0, 0, 0, 0.22);
+  }
+  .m-podio-pie {
+    display: flex;
+    margin-top: 8px;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+    animation: m-podio-aparece 0.5s ease calc(var(--d) + 0.5s) both;
+  }
+  .m-podio-pie > span {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-podio-pie small {
+    margin-top: 1px;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .m-podio-lista {
+    margin-top: 10px;
+  }
+  .m-podio-lista li + li .m-podio-fila-lista {
+    border-top: 1px solid var(--vidrio-linea);
+  }
+  .m-podio-fila-lista {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  /* ── Distribution en burbujas ───────────────────────────── */
+  /* Sin tarjeta: flotan sobre el planeta (decision 0013). */
+  .m-burbujas {
+    margin-inline: -12px;
+    padding: 12px 12px 6px;
+    overflow-x: clip;
+  }
+  .m-burbujas .m-seccion {
+    margin-top: 0;
+  }
+  .m-burbujas-lienzo {
+    position: relative;
+    width: 100%;
+    container-type: inline-size;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Las cinco vistas: la pildora se desliza; sin JavaScript, el fondo del boton activo. */
+  .m-vistas {
+    position: relative;
+    gap: 0;
+    overflow: visible;
+    margin-bottom: 14px;
+  }
+  .m-vistas button {
+    position: relative;
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 9px 2px;
+    font-size: 13px;
+  }
+  .m-vistas[data-listo] button {
+    background: none;
+    box-shadow: none;
+  }
+  .m-vistas-marca {
+    position: absolute;
+    inset: 3px auto 3px 0;
+    display: none;
+    border-radius: 999px;
+    background: var(--pildora);
+  }
+  .m-vistas[data-listo] .m-vistas-marca {
+    display: block;
+  }
+  .m-vistas[data-listo="si"] .m-vistas-marca {
+    transition:
+      transform 420ms var(--ease-snap),
+      width 420ms var(--ease-work);
+  }
+  .m-burbujas-cristal {
+    position: absolute;
+    left: -4.5cqw;
+    top: -4.5cqw;
+    width: 109cqw;
+    height: 122cqw;
+    pointer-events: none;
+  }
+  .m-burbujas-etiquetas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .m-burbujas-pie {
+    min-height: 36px;
+    margin: 8px 8px 0;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-dim);
+  }
+  /* Un grupo: el disco lo pinta el canvas; esto es donde se toca y su nombre. */
+  .m-grupo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 22px;
+    opacity: 0;
+    pointer-events: auto;
+    touch-action: manipulation;
+    transition: opacity 260ms var(--ease-enter);
+  }
+  .m-grupo:disabled {
+    pointer-events: none;
+  }
+  .m-grupo-on {
+    opacity: 1;
+  }
+  .m-grupo b,
+  .m-grupo span {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    transition:
+      opacity 220ms var(--ease-enter),
+      color 220ms var(--ease-enter);
+  }
+  .m-grupo b {
+    bottom: 17px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-grupo span {
+    bottom: 0;
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--text-muted);
+  }
+  .m-grupo-si span {
+    color: var(--text);
+  }
+  .m-grupo-no b {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .m-grupo-no span {
+    opacity: 0;
+  }
+  /* El sitio y el tamaño los pone el motor en cada fotograma: sin transicion propia. */
+  .m-burbuja {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--c) 75%, transparent),
+      0 0 20px color-mix(in srgb, var(--c) 32%, transparent);
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    cursor: grab;
+    transition:
+      opacity 320ms var(--ease-enter),
+      filter 320ms var(--ease-enter),
+      box-shadow 420ms var(--ease-enter);
+  }
+  /* Agrupadas se toca el grupo; con el grupo abierto, tambien sus burbujas. */
+  .m-burbujas-lienzo:not([data-vista="position"]) .m-burbuja {
+    pointer-events: none;
+    cursor: pointer;
+  }
+  .m-burbujas-lienzo:not([data-vista="position"]) a.m-burbuja-lab {
+    pointer-events: auto;
+  }
+  .m-burbuja-no {
+    opacity: 0.32;
+    filter: grayscale(1);
+  }
+  /* Brillo de cristal por encima; el anillo de color no cambia. */
+  .m-burbuja::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--brillo-burbuja);
+    box-shadow: var(--brillo-burbuja-borde);
+    pointer-events: none;
+  }
+  .m-burbuja-cogida {
+    z-index: 5;
+    cursor: grabbing;
+  }
+  .m-burbuja-logo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #fff;
+    pointer-events: none;
+  }
+  .m-burbuja-vacia {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-bottom: 22%;
+    background: radial-gradient(
+      circle at 32% 26%,
+      color-mix(in srgb, var(--c) 45%, transparent),
+      color-mix(in srgb, var(--c) 14%, transparent)
+    );
+    font-size: calc(var(--fs) * 1.15);
+    font-weight: 700;
+    color: var(--text);
+  }
+  /* La cinta de cristal: cruza la parte de abajo y deja ver el logo por detras. */
+  .m-burbuja-cinta {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 6% 0 15%;
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    background: var(--cinta);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+    text-align: center;
+    font-size: var(--fs);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    font-variant-numeric: tabular-nums;
+    transition:
+      transform 380ms var(--ease-enter),
+      opacity 220ms var(--ease-enter),
+      visibility 0s;
+  }
+  /* Escondida del todo: su desenfoque cuesta aunque no se vea. */
+  .m-burbuja:not(.m-burbuja-lab) .m-burbuja-cinta {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(100%);
+    transition-delay: 0s, 0s, 220ms;
+  }
+  .m-burbuja-mini .m-burbuja-cinta small {
+    display: none;
+  }
+  .m-burbuja-cinta small {
+    display: block;
+    overflow: hidden;
+    padding: 0 14%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8em;
+    font-weight: 600;
+    opacity: 0.88;
+  }
+
+  /* ── Activity ───────────────────────────────────────────── */
+  .m-filtros {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -20px;
+    padding: 0 20px;
+    scrollbar-width: none;
+  }
+  .m-filtros::-webkit-scrollbar {
+    display: none;
+  }
+  .m-filtros button {
+    flex: none;
+    border-radius: 10px;
+    padding: 0 14px;
+  }
+  .m-filtros button[style*="surface-2"] {
+    box-shadow: var(--brillo-accent);
+    background: var(--degradado-accent) !important;
+    color: var(--sobre-accent) !important;
+  }
+  .m-movs {
+    padding: 0 18px 4px;
+  }
+  .m-mov {
+    display: flex;
+    min-height: 62px;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid var(--vidrio-linea);
+  }
+  .m-mov-icono {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c) 18%, transparent);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c);
+  }
+
+  /* La pagina mide como minimo la pantalla MENOS el notch y el indicador, que ya
+     reserva el body: con min-h-dvh entero sobraban 93px y Performance, plegada y
+     sin nada debajo, se dejaba desplazar. */
+  .pagina-tira.min-h-dvh {
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ── Hoja inferior ──────────────────────────────────────── */
+  .m-hoja-velo {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: var(--velo);
+    animation: m-velo var(--dur-pill) var(--ease-work) both;
+  }
+  .m-hoja-caja {
+    position: fixed;
+    inset-inline: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px) * 0.4);
+    z-index: 71;
+    display: flex;
+    max-height: 86dvh;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 38px;
+    background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 90px), rgba(17, 20, 26, 0.86);
+    -webkit-backdrop-filter: blur(34px) saturate(1.9);
+    backdrop-filter: blur(34px) saturate(1.9);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    outline: none;
+    transition: transform var(--dur-pill) var(--ease-enter);
+    animation: m-sube var(--dur-enter) var(--ease-enter);
+  }
+  .m-hoja-cabeza {
+    touch-action: none;
+    padding: 10px 14px 8px 20px;
+  }
+  .m-hoja-asa {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 2px;
+    background: var(--border-strong);
+  }
+  /* La caja recibe el foco al abrirse para el lector de pantalla: no es un control. */
+  .m-hoja-caja:focus-visible {
+    outline: none;
+    border-radius: 38px;
+  }
+  .m-hoja-caja[data-alta] {
+    height: 86dvh;
+  }
+  .m-hoja-cuerpo {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 20px 22px;
+  }
+  .m-hoja[data-cerrando="true"] .m-hoja-velo {
+    animation: m-velo var(--dur-pill) var(--ease-work) reverse both;
+  }
+  .m-hoja[data-cerrando="true"] .m-hoja-caja {
+    animation: m-baja var(--dur-pill) var(--ease-work) both;
+  }
+
+  .m-boton-redondo {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--vidrio-pastilla);
+    color: var(--text);
+  }
+
+  .m-fila {
+    display: flex;
+    width: 100%;
+    min-height: 60px;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    color: var(--text);
+  }
+  .m-fila + .m-fila {
+    border-top: 1px solid var(--vidrio-linea);
+  }
+
+  .m-primario {
+    display: grid;
+    min-height: 52px;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--degradado-accent);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--sobre-accent);
+  }
+
+  /* ── Por que se mueve hoy (27/12/2026) ─────────────────── */
+  .m-hoy-cifra {
+    font-size: 34px;
+    line-height: 40px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .m-hoy-pie {
+    padding-bottom: 14px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--text-muted);
+  }
+  .m-hoy-fila {
+    display: block;
+    width: 100%;
+    border-top: 1px solid var(--vidrio-linea);
+    text-align: left;
+    color: var(--text);
+    animation: m-hoy-entra 380ms var(--ease-enter) both;
+    animation-delay: calc(100ms + var(--d, 0) * 45ms);
+  }
+  .m-hoy-linea {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 10fr) minmax(82px, auto);
+    align-items: center;
+    column-gap: 10px;
+    min-height: 52px;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-hoy-linea > :last-child {
+    text-align: right;
+  }
+  .m-hoy-barra {
+    position: relative;
+    height: 10px;
+  }
+  .m-hoy-barra > span {
+    position: absolute;
+    top: 0;
+    height: 10px;
+    min-width: 2px;
+    border-radius: 3px;
+    animation: m-hoy-barra 520ms var(--ease-enter) both;
+    animation-delay: calc(140ms + var(--d, 0) * 45ms);
+  }
+  .m-hoy-mas {
+    display: block;
+    padding-bottom: 14px;
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--text-muted);
+    animation: m-hoy-entra var(--dur-pill) var(--ease-enter) both;
+  }
+  @keyframes m-hoy-entra {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes m-hoy-barra {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-hoy-fila,
+    .m-hoy-barra > span,
+    .m-hoy-mas {
+      animation: none;
+    }
+  }
+
+  /* ── Notificaciones (25/12/2026): una lista y nada mas ──── */
+  .m-avi {
+    margin-top: 22px;
+  }
+  .m-avi-fila {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .m-avi > * + * {
+    border-top: 1px solid var(--vidrio-linea);
+  }
+  .m-avi-fila:disabled {
+    color: var(--text-dim);
+  }
+  .m-avi-inter {
+    position: relative;
+    width: 56px;
+    height: 32px;
+    flex: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    transition: background-color var(--dur-pill) var(--ease-work);
+  }
+  .m-avi-inter::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 34px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--degradado-accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: transform var(--dur-pill) var(--ease-work);
+  }
+  [aria-checked="true"] > .m-avi-inter {
+    background: #2fc976;
+  }
+  [aria-checked="true"] > .m-avi-inter::after {
+    transform: translateX(16px);
+  }
+  .m-avi-umbral {
+    display: flex;
+    border-radius: 999px;
+    background: var(--carril);
+    box-shadow: var(--carril-sombra);
+    padding: 3px;
+  }
+  .m-avi-umbral button {
+    min-width: 50px;
+    height: 44px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .m-avi-umbral button[aria-pressed="true"] {
+    background: var(--pildora);
+    color: var(--text);
+  }
+  .m-avi-nota {
+    padding-top: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-dim);
+  }
+  .m-avi-tit {
+    padding-bottom: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .m-avi-rec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    padding: 12px 0;
+    color: var(--text);
+  }
+  .m-avi-rec > :nth-child(1) {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .m-avi-rec > :nth-child(2) {
+    font-size: 13px;
+    line-height: 22px;
+    color: var(--text-dim);
+  }
+  .m-avi-rec > :nth-child(3) {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-avi-inter,
+    .m-avi-inter::after {
+      transition: none;
+    }
+  }
+
+  /* ── Tirar para refrescar ───────────────────────────────── */
+  .m-tirar {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) - 40px);
+    left: 50%;
+    z-index: 60;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--vidrio-borde);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--accent);
+    opacity: 0;
+    transform: translate(-50%, 0);
+    pointer-events: none;
+  }
+  .m-tirar[data-refrescando] {
+    opacity: 1;
+    transform: translate(-50%, 60px);
+  }
+  .m-tirar[data-refrescando] svg {
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@keyframes m-velo {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-sube {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes m-baja {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes m-podio-sube {
+  from {
+    clip-path: inset(100% -30px -30px -30px);
+  }
+  to {
+    clip-path: inset(-30px -30px -30px -30px);
+  }
+}
+@keyframes m-podio-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ============================================================
+   Income (vista movil): lo que cobras al año y una tarjeta por pagador.
+   Decision 0009, "Income: pila de pagadores y linea del proximo pago".
+   ============================================================ */
+@media (max-width: 767.98px) {
+  .m-pg {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .m-pg-etq {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .m-pg-vacio {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  /* Una tarjeta por pagador, con el tinte de cada uno. */
+  .m-pg-pila {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .m-pg-tarjeta {
+    width: 100%;
+    border-radius: 20px;
+    background: radial-gradient(70% 60% at 50% 0, rgba(255, 255, 255, 0.2), transparent), color-mix(in srgb, var(--pg) 26%, rgba(10, 12, 16, 0.4));
+    box-shadow: inset 0 0.8px 0 rgba(255, 255, 255, 0.4);
+    padding: 11px 14px;
+    color: var(--text);
+    text-align: left;
+    transition: transform var(--dur-pill) var(--ease-work);
+  }
+  .m-pg-tarjeta:active {
+    transform: scale(0.985);
+  }
+  .m-pg-tarjeta:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -3px;
+  }
+  .m-pg-fila {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    height: 54px;
+  }
+  .m-pg-logo {
+    width: 38px;
+    height: 38px;
+  }
+  .m-pg-nombre {
+    min-width: 0;
+    flex: 1;
+  }
+  .m-pg-nombre b {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .m-pg-nombre span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.62);
+  }
+  .m-pg-anual {
+    flex: none;
+    text-align: right;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .m-pg-anual small {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .m-pg-datos span {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .m-pg-atras {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  /* La tarjeta abierta: cuenta atras, la linea de pagos y los datos. */
+  .m-pg-det {
+    position: relative;
+    overflow: hidden;
+    padding: 16px 20px 20px;
+    border-radius: 22px;
+    background: radial-gradient(70% 40% at 50% 0, rgba(255, 255, 255, 0.2), transparent), color-mix(in srgb, var(--pg) 26%, rgba(10, 12, 16, 0.4));
+    box-shadow: inset 0 0.8px 0 rgba(255, 255, 255, 0.4);
+    animation: m-pg-entra 420ms var(--ease-enter) both;
+  }
+  .m-pg-det > * {
+    position: relative;
+  }
+  .m-pg-det .m-pg-etq {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.62);
+  }
+  .m-pg-bloque {
+    margin-top: 22px;
+  }
+  .m-pg-cuenta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .m-pg-cuenta b {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .m-pg-cuenta small {
+    font-size: 21px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .m-pg-fecha {
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .m-pg-fecha b {
+    font-weight: 700;
+    color: var(--alpha);
+  }
+  .m-pg-det .m-pg-vacio {
+    margin-top: 22px;
+  }
+
+  /* La linea: un punto por pago, el cobrado en ambar, el siguiente en blanco con
+     halo y el tramo entre los dos en ambar. */
+  .m-pg-linea {
+    --fila: 60px;
+    position: relative;
+    margin: 22px 0 0;
+    padding: 0 0 0 34px;
+    list-style: none;
+  }
+  .m-pg-linea::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--fila) / 2);
+    bottom: calc(var(--fila) / 2);
+    left: 9px;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .m-pg-linea[data-con-tramo]::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--fila) / 2);
+    left: 9px;
+    width: 2px;
+    /* Llega hasta el borde del punto del siguiente pago (radio 11), no lo cruza. */
+    height: calc(var(--fila) - 11px);
+    background: var(--alpha);
+    transform-origin: top;
+    animation: m-pg-tramo 420ms var(--ease-enter) 260ms both;
+  }
+  .m-pg-paso {
+    position: relative;
+    display: flex;
+    min-height: var(--fila);
+    align-items: center;
+    justify-content: space-between;
+    animation: m-pg-paso-entra 380ms var(--ease-enter) both;
+    animation-delay: calc(140ms + var(--d, 0) * 60ms);
+  }
+  .m-pg-paso i {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: -34px;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: #2a2b30;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+  }
+  .m-pg-paso[data-tono="ok"] i {
+    background: var(--alpha);
+    box-shadow: none;
+  }
+  .m-pg-paso[data-tono="sig"] i {
+    left: -37px;
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    background: #fff;
+    box-shadow: 0 0 0 5px rgba(242, 184, 75, 0.4);
+  }
+  .m-pg-paso span {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .m-pg-paso small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .m-pg-paso[data-tono="sig"] small {
+    color: var(--alpha);
+  }
+  .m-pg-paso b {
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .m-pg-paso[data-tono] b {
+    color: var(--alpha);
+  }
+  .m-pg-datos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .m-pg-datos b {
+    display: block;
+    margin-top: 4px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .m-pg-datos b.a {
+    color: var(--alpha);
+  }
+  .m-pg-nota {
+    margin: 18px 0 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  @keyframes m-pg-entra {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+  }
+  @keyframes m-pg-paso-entra {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes m-pg-tramo {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-pg-det,
+    .m-pg-paso,
+    .m-pg-linea[data-con-tramo]::after {
+      animation: none;
+    }
+    .m-pg-tarjeta {
+      transition: none;
+    }
+    .m-pg-tarjeta:active {
+      transform: none;
+    }
+  }
+
+  /* Dividends como tercera pastilla de Performance (19/12/2026): el mismo pliegue que
+     Monthly returns y Attribution. Al desplegarse sube hasta arriba, bajo el notch y
+     la tira de indices. Dentro, la cifra y la pila de tarjetas van sin tarjeta propia. */
+  .m-pg-pastilla {
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 66px);
+  }
+  .m-pg-cuerpo {
+    gap: 14px;
+  }
+  .m-pg-cuerpo .m-pg-vacio {
+    text-align: center;
+  }
+  .m-pg-cuerpo .m-pg-nombre span {
+    white-space: nowrap;
+  }
+  /* ── Contributions (22/12/2026) ─────────────────────────────
+     Tarjeta, pliegue y barritas son los de Monthly returns (.m-ret). Lo propio: doce
+     casillas en tres columnas y, al tocar una, sus dias en el mismo hueco. */
+  .m-apo-barritas i[data-signo="entra"] {
+    background: var(--entra);
+  }
+  .m-apo-barritas i[data-signo="sale"] {
+    background: var(--sale);
+  }
+  .m-apo-años {
+    flex: 1;
+  }
+  .m-apo-años button {
+    flex: 1 0 auto;
+  }
+  /* Recorta solo mientras cambia de alto; el margen deja sitio al aro de foco. */
+  .m-apo-marco {
+    margin: -4px;
+    overflow: hidden;
+  }
+  .m-apo-marco > div {
+    padding: 4px;
+  }
+  .m-apo-rejilla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .m-apo-mes {
+    display: flex;
+    height: 66px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 6px;
+    color: var(--text);
+    transition: transform var(--dur-pill) var(--ease-enter);
+  }
+  .m-apo-mes:active {
+    transform: scale(0.94);
+  }
+  .m-apo-mes > span {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 16px;
+    opacity: 0.82;
+  }
+  .m-apo-mes > b {
+    font-size: clamp(15px, 4.2vw, 17px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 24px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-apo-mes:not([data-signo]) > b {
+    color: var(--text-muted);
+  }
+  .m-apo-mes:disabled {
+    background: transparent;
+    color: var(--text-dim);
+  }
+  .m-apo-mes[data-signo] {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.14), transparent 55%),
+      color-mix(in srgb, var(--c) calc(12% + var(--nivel, 1) * 14%), transparent);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3);
+  }
+  .m-apo-mes[data-signo="entra"] {
+    --c: var(--entra);
+  }
+  .m-apo-mes[data-signo="sale"] {
+    --c: var(--sale);
+  }
+  .m-apo-mes[data-nivel="2"] {
+    --nivel: 2;
+  }
+  .m-apo-mes[data-nivel="3"] {
+    --nivel: 3;
+  }
+  .m-apo-barra {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .m-apo-barra button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    transition:
+      transform var(--dur-pill) var(--ease-enter),
+      opacity var(--dur-pill) var(--ease-work);
+  }
+  .m-apo-barra button:active {
+    transform: scale(0.9);
+  }
+  .m-apo-barra button:disabled {
+    opacity: 0.35;
+  }
+  .m-apo-nombre {
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+  .m-apo-cifra {
+    font-size: 48px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 56px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-apo-cajas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .m-apo-cajas > div {
+    --c: var(--entra);
+    border-radius: 18px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.14), transparent 55%),
+      color-mix(in srgb, var(--c) 40%, transparent);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3);
+    padding: 11px 16px;
+    color: var(--text);
+  }
+  .m-apo-cajas > div[data-signo="sale"] {
+    --c: var(--sale);
+  }
+  .m-apo-cajas dt {
+    font-size: 15px;
+  }
+  .m-apo-cajas dd {
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 28px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-apo-nada {
+    padding: 4px 0 8px;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+  .m-apo-dia {
+    display: grid;
+    min-height: 62px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .m-apo-dia > i {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--entra);
+    font-size: 17px;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--sobre-accent);
+  }
+  .m-apo-dia > span {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+  .m-apo-dia small {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .m-apo-dia > b {
+    font-size: 19px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--entra-texto);
+  }
+  .m-apo-dia[data-signo="sale"] > i {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--sale-texto);
+    color: var(--sale-texto);
+  }
+  .m-apo-dia[data-signo="sale"] > b {
+    color: var(--sale-texto);
+  }
+  /* Movimiento. Las casillas usan la cascada de Monthly returns (misma curva, 45ms por
+     paso), desde la esquina o desde la casilla que se deja. */
+  @keyframes m-apo-crece {
+    from {
+      opacity: 0;
+      transform: scale(0.72);
+    }
+  }
+  @keyframes m-apo-lado {
+    from {
+      opacity: 0;
+      transform: translateX(var(--lado));
+    }
+  }
+  .m-ret-envoltorio[data-abierta="true"] .m-apo-mes {
+    animation: m-ret-mes-entra 380ms var(--ease-enter) both;
+    animation-delay: calc(40ms + var(--d, 0) * 45ms);
+  }
+  .m-apo-detalle[data-entrada="crece"] {
+    transform-origin: var(--ox) var(--oy);
+    animation: m-apo-crece 420ms var(--ease-enter) both;
+  }
+  .m-apo-detalle[data-entrada="crece"] .m-apo-paso {
+    animation: m-ret-mes-entra 380ms var(--ease-enter) both;
+    animation-delay: calc(90ms + var(--d, 0) * 50ms);
+  }
+  .m-apo-detalle[data-entrada="antes"] {
+    --lado: -36px;
+  }
+  .m-apo-detalle[data-entrada="despues"] {
+    --lado: 36px;
+  }
+  .m-apo-detalle:not([data-entrada="crece"]) .m-apo-paso {
+    animation: m-apo-lado 380ms var(--ease-enter) both;
+    animation-delay: calc(var(--d, 0) * 35ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-ret-envoltorio[data-abierta="true"] .m-apo-mes,
+    .m-apo-detalle[data-entrada],
+    .m-apo-detalle[data-entrada] .m-apo-paso {
+      animation: none;
+    }
+    .m-apo-mes,
+    .m-apo-barra button {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,1996 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Alpha Tracker — design tokens
+   Deep-ink fintech terminal. Green/red mean performance ONLY;
+   gold is the "alpha" brand signature.
+   ============================================================ */
+:root {
+  --bg: #0a0d16;
+  --surface: #121725;
+  --surface-2: #1a2032;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.12);
+
+  --text: #e8eaf2;
+  --text-muted: #8b92b8;
+  --text-dim: #5a6180;
+
+  --pos: #2fd48a;
+  --pos-dim: rgba(47, 212, 138, 0.14);
+  --neg: #f0616d;
+  --neg-dim: rgba(240, 97, 109, 0.14);
+  --alpha: #e5b769;
+  --alpha-dim: rgba(229, 183, 105, 0.14);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+
+  /* Surface at 50% — the card ground. Literal so it needs no color-mix. */
+  --surface-50: rgba(18, 23, 37, 0.5);
+  --surface-2-55: rgba(26, 32, 50, 0.55);
+  /* The cool tint already used by the body gradient. Reused, never a new hue. */
+  --glow: rgba(46, 89, 140, 0.07);
+
+  /* ── Motion vocabulary ──────────────────────────────────────
+     Three curves, each with a meaning. Adding a fourth is a
+     decision, not an oversight. See docs/design-system.md.      */
+  --ease-work: cubic-bezier(0.4, 0, 0.2, 1); /* widths, blur, accordions */
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1); /* things that appear */
+  --ease-snap: cubic-bezier(0.34, 1.4, 0.64, 1); /* bounce — the sliding pill ONLY */
+
+  --dur-flash: 320ms;
+  --dur-enter: 340ms;
+  --dur-pill: 240ms;
+  --dur-draw: 700ms;
+  --dur-count: 750ms;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  /* Sin esta linea `border-border-strong` (y `focus:border-border-strong`) no
+     generaban nada: el menu de cuenta, los campos al enfocarlos y el login
+     pedian el borde intenso y se quedaban con el normal. */
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-dim: var(--text-dim);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --color-alpha: var(--alpha);
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-dm-sans);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  background: var(--bg);
+  /* prevent iOS rubber-band overscroll revealing white */
+  overscroll-behavior-y: none;
+}
+
+body {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(46, 89, 140, 0.18) 0%, transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;
+  /* respect the iPhone notch / home indicator when installed as a PWA */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* comfortable tap targets + no tap-highlight flash on mobile */
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+/* ============================================================
+   Card — the container for nearly everything.
+   The gradient is 5 points of alpha between corners: invisible
+   as colour, enough that the surface stops looking dead.
+   ============================================================ */
+/* In the components layer so Tailwind utilities can still override it. */
+@layer components {
+  .card {
+    background: linear-gradient(145deg, var(--surface-2-55) 0%, var(--surface-50) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition:
+      border-color 200ms var(--ease-work),
+      box-shadow 200ms var(--ease-work);
+  }
+
+  /* hover: only where there's a real pointer — on touch it would stick */
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.03),
+        0 8px 32px rgba(0, 0, 0, 0.36),
+        0 0 40px var(--glow);
+    }
+  }
+}
+
+/* ============================================================
+   Focus — Orion wrote the rule and never applied it. Gold is
+   the brand signature: it can't be confused with pos/neg, which
+   mean performance and nothing else.
+   Inputs keep their own border treatment, so they're excluded.
+   ============================================================ */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--alpha);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* El selector de cartera devuelve el foco a su pildora tras elegir con el raton
+   o un atajo (para que Tab siga desde ahi). Chrome pinta el aro en un foco
+   programatico cuando no habia nada enfocado, asi que sin esto el marcador
+   ambar se quedaba pegado. Se quita al perder el foco: Tab lo vuelve a poner. */
+.cta-pildora[data-sin-aro="true"]:focus-visible {
+  outline: none;
+}
+/* La regla global pone radio 4px al enfocar: la pildora perdia sus esquinas. */
+.cta-pildora:focus-visible {
+  border-radius: 12px;
+}
+
+/* Inputs asked for outline:none and settled for a border going from 7% to 12%
+   white — invisible, and the only cue a keyboard user had. They keep their
+   border treatment and get a real ring on top. */
+input:focus-visible {
+  outline: 2px solid var(--alpha);
+  outline-offset: 1px;
+}
+
+/* ============================================================
+   Cursor — this is an instrument, not a document.
+   The browser shows the text I-beam over any text, which next to
+   a figure reads as an invitation to type into it. Arrow by
+   default; the I-beam only where you can actually write, and the
+   hand only where something happens.
+   Text stays selectable, so figures can still be copied.
+   ============================================================ */
+body {
+  cursor: default;
+  /* Hides the insertion caret that appears beside text — the thin bar that
+     scales with the font and makes a figure look like a field you could type
+     into. Chromium draws it whenever caret browsing is on (F7, easy to hit by
+     accident), and nothing in this app is editable, so there is no caret worth
+     showing outside a real field. */
+  caret-color: transparent;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  cursor: text;
+  caret-color: var(--text);
+}
+
+select,
+button,
+a,
+summary,
+[role="button"],
+[role="tab"],
+[role="option"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* ============================================================
+   Scrollbars — 5px on the page, thinner inside cards.
+   ============================================================ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ============================================================
+   Motion primitives
+   ============================================================ */
+
+/* The one thing that moves without being asked. 2.4s on purpose:
+   a fast pulse reads as an alarm. */
+@keyframes pulse-live {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.65);
+  }
+}
+
+.dot-live {
+  animation: pulse-live 2.4s ease-in-out infinite;
+}
+
+/* Rows and tiles arriving. */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* `both` rather than a standing opacity:0 plus `forwards`. `animation` is a
+   single property, so a second animated class replaces this one outright — and
+   with opacity:0 sitting in the base rule the element would simply stay
+   invisible. That is exactly what happened to a row you had just been sent to
+   from the donut. With `both` the hidden state belongs to the animation, so
+   losing the animation gives you a visible element rather than a missing one. */
+.enter-up {
+  animation: enter-up var(--dur-enter) var(--ease-enter) both;
+}
+
+/* A value that changed, so you see it change. */
+@keyframes flash-num {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.flash-num {
+  animation: flash-num 220ms ease both;
+}
+
+/* ============================================================
+   Chart — the line draws itself, the latest point breathes.
+   ============================================================ */
+
+/* Left→right wipe. Not a fade: the line looks plotted in real time. */
+/* Hasta que el dato definitivo esta y la pagina esta hidratada (`arranque` en
+   Dashboard), las animaciones de entrada de Overview esperan en su primer
+   fotograma —paradas, no ocultas— y arrancan TODAS en el mismo instante, con sus
+   retrasos de escalonado intactos. Sin esto la linea del grafico se dibujaba al
+   pintar el HTML del servidor y las cifras empezaban a contar cuando cargaba el
+   JavaScript: dos relojes. */
+.pre-arranque,
+.pre-arranque *,
+.pre-arranque *::before,
+.pre-arranque *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes chart-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.chart-reveal {
+  animation: chart-reveal var(--dur-draw) cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/* Dots live in an HTML overlay: the SVG is stretched, so circles drawn inside
+   it would come out as ellipses. */
+.chart-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--dot, var(--pos));
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 9px color-mix(in srgb, var(--dot, var(--pos)) 18%, transparent);
+}
+
+/* Sonar: two waves half a phase apart, opacity falling quadratically —
+   that's the bit that reads as radar rather than a blink. */
+.chart-dot--sonar {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  box-shadow: 0 0 0 2px var(--bg);
+  /* hold still until the line has finished drawing itself */
+  animation: dot-appear 1ms linear var(--dur-draw) both;
+}
+
+.chart-dot--sonar::before,
+.chart-dot--sonar::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: var(--dot, var(--pos));
+  animation: sonar 1.4s linear infinite;
+  animation-delay: var(--dur-draw);
+}
+
+.chart-dot--sonar::after {
+  animation-delay: calc(var(--dur-draw) + 0.7s);
+}
+
+/* Una operacion sobre la linea: anillo del color de su tipo con el fondo de la
+   pagina dentro, para que no se confunda con el punto del cursor ni con el del
+   ultimo precio. Entra cuando la linea ya esta dibujada. */
+.chart-mark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 2px var(--dot, var(--pos)),
+    0 0 0 2px var(--bg);
+  animation: mark-in var(--dur-enter) var(--ease-enter) both;
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-mark {
+    animation: none;
+  }
+}
+
+/* Esqueleto de una pagina que esta llegando: bloques tenues que laten despacio.
+   Comunica "cargando" sin parecer contenido. */
+@keyframes esqueleto {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.esqueleto {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  animation: esqueleto 1.6s var(--ease-work) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto {
+    animation: none;
+  }
+}
+
+@keyframes dot-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sonar {
+  from {
+    transform: scale(0.35);
+    opacity: 0.22;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   Compare button — a sheen sweeps across it on hover and when it
+   latches. Gold because comparison is what gold means here: the
+   alpha chip and the benchmark line already use it, and green and
+   red are reserved for performance.
+   ============================================================ */
+@keyframes sheen {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.btn-compare {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--alpha) 30%, transparent);
+  background: color-mix(in srgb, var(--alpha) 10%, transparent);
+  color: color-mix(in srgb, var(--alpha) 78%, var(--text));
+  transition:
+    background 200ms var(--ease-work),
+    border-color 200ms var(--ease-work),
+    color 200ms var(--ease-work),
+    box-shadow 200ms var(--ease-work);
+}
+
+.btn-compare::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in srgb, var(--alpha) 45%, transparent) 50%,
+    transparent 60%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+}
+
+@media (hover: hover) {
+  .btn-compare:hover::before {
+    animation: sheen 0.55s ease-out forwards;
+  }
+}
+
+.btn-compare.is-on::before {
+  animation: sheen 0.55s ease-out forwards;
+}
+
+.btn-compare:hover,
+.btn-compare.is-on {
+  background: color-mix(in srgb, var(--alpha) 18%, transparent);
+  border-color: color-mix(in srgb, var(--alpha) 60%, transparent);
+  color: var(--alpha);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--alpha) 18%, transparent);
+}
+
+/* The dropdown falls out of the button rather than appearing. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-in {
+  animation: menu-in 0.18s var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-compare::before {
+    display: none;
+  }
+
+  .menu-in {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Donut — pointing at one slice pushes the rest back.
+   ============================================================ */
+/* The arcs swing into place when the slices change — switching between
+   position and sector, or opening a sector. Chart.js called this animateRotate
+   and it is what made the old donut feel like it was dealing you the data. */
+@keyframes donut-spin {
+  from {
+    opacity: 0;
+    transform: rotate(-26deg) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.donut-spin {
+  transform-origin: 100px 100px;
+  animation: donut-spin 560ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donut-spin {
+    animation: none;
+  }
+}
+
+.donut-seg {
+  cursor: pointer;
+  transition:
+    opacity 200ms var(--ease-work),
+    stroke-width 200ms var(--ease-work);
+}
+
+.donut-seg--dim {
+  opacity: 0.22;
+}
+
+/* La barra apilada de Distribution: cada tramo crece desde la izquierda, escalonado. */
+@keyframes seg-grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+.stack-seg {
+  transform-origin: left;
+  animation: seg-grow 700ms var(--ease-enter) both;
+  transition: opacity 200ms var(--ease-work);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-seg {
+    animation: none;
+  }
+}
+
+/* Lista que se desplaza SIN barra: la del sistema, con flechitas arriba y abajo,
+   estropeaba una lista por lo demas muy limpia, y la regla global de scrollbar-width
+   (arriba) pasa por encima de cualquier ::-webkit-scrollbar. Se sigue moviendo con la
+   rueda, el trackpad, el tacto y el teclado; el degradado de abajo avisa de que hay
+   mas filas. */
+.scroll-sutil {
+  scrollbar-width: none;
+}
+.scroll-sutil::-webkit-scrollbar {
+  display: none;
+}
+
+/* Menu lateral: el ANCHO lo decide CSS y no un estado de React, para que el primer pintado
+   (el del servidor) ya sea el definitivo. Va PLEGADO (72px) por defecto y solo se
+   despliega (220px) si el usuario lo ha desplegado (`data-sidebar="desplegada"` en
+   <html>, que pone un script del <head> antes de pintar) y la ventana mide 1280px o mas. */
+:root {
+  --sb-w: 72px;
+}
+@media (min-width: 1280px) {
+  html[data-sidebar="desplegada"] {
+    --sb-w: 220px;
+  }
+}
+.sb-aside {
+  width: var(--sb-w);
+}
+/* La animacion de ancho solo existe tras el primer pintado (`sb-listo`). */
+.sb-listo .sb-aside {
+  transition: width 220ms var(--ease-work);
+}
+/* Etiquetas y boton de plegar: solo con el menu desplegado. */
+.sb-etq {
+  display: none;
+}
+@media (min-width: 1280px) {
+  html[data-sidebar="desplegada"] .sb-etq {
+    /* vuelve al `display` que le dan sus clases (grid en el boton, el de siempre en el resto) */
+    display: revert-layer;
+  }
+  /* El logo despliega el menu si esta plegado. */
+  html:not([data-sidebar="desplegada"]) .sb-logo {
+    cursor: pointer;
+  }
+}
+
+.donut-row {
+  cursor: pointer;
+  transition:
+    opacity 200ms var(--ease-work),
+    background-color 150ms var(--ease-work);
+}
+
+.donut-row--dim {
+  opacity: 0.3;
+}
+
+.donut-row--on {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* ============================================================
+   Returns calendar — the grid is a control, not a picture.
+   ============================================================ */
+
+/* The scale goes on an inner element: scaling a <td> breaks the table. */
+.hm-cell {
+  transition: opacity 200ms var(--ease-work);
+}
+
+.hm-cell > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: 3px;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms var(--ease-work),
+    filter 140ms var(--ease-work);
+}
+
+.hm-cell--live {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .hm-cell--live:hover > span {
+    transform: scale(1.09);
+  }
+}
+
+.hm-cell--live:focus-visible > span {
+  transform: scale(1.09);
+}
+
+/* Row and column under the pointer brighten together, so you can read
+   "March" and "2024" without looking away from the cell. */
+.hm-cell--lit > span {
+  filter: brightness(1.3);
+}
+
+.hm-cell--locked > span {
+  box-shadow: inset 0 0 0 2px var(--row-tone, var(--border-strong));
+}
+
+.hm-row--out {
+  opacity: 0.15;
+}
+
+.hm-row--out .hm-cell--live {
+  pointer-events: none;
+}
+
+/* Table/list row that answers the pointer. The left edge takes the row's own
+   tone (--row-tone), so the accent still means performance and nothing else. */
+.row-hoverable {
+  transition: background 120ms var(--ease-work);
+}
+
+.row-hoverable > :first-child {
+  border-left: 2px solid transparent;
+  transition: border-left-color 120ms var(--ease-work);
+}
+
+@media (hover: hover) {
+  .row-hoverable:hover {
+    background: rgba(255, 255, 255, 0.022);
+  }
+
+  .row-hoverable:hover > :first-child {
+    border-left-color: var(--row-tone, var(--border-strong));
+  }
+}
+
+/* ============================================================
+   Bars that fill to their value instead of being there already.
+   The width lives in --to; the animation walks up to it.
+   ============================================================ */
+@keyframes bar-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: var(--to, 0%);
+  }
+}
+
+.bar-fill {
+  width: var(--to, 0%);
+  animation: bar-fill 800ms var(--ease-work) both;
+}
+
+/* The next payment, ticking. Amber and 1.8s against the live dot's green and
+   2.4s: a different thing, so a different cadence. */
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.6);
+  }
+}
+
+.dot-next {
+  animation: pulse-soft 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-fill {
+    animation: none;
+  }
+
+  .dot-next {
+    animation: none;
+  }
+}
+
+/* A row whose data moved after a sync. */
+@keyframes flash-row {
+  0%,
+  15% {
+    background: var(--pos-dim);
+  }
+  60% {
+    background: rgba(47, 212, 138, 0.04);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.flash-row {
+  animation: flash-row 1.4s ease-out forwards;
+}
+
+/* ============================================================
+   Reduced motion — three levels, same as the flag we pass to JS.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .enter-up {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .dot-live {
+    animation: none;
+  }
+
+  .chart-reveal {
+    animation: none;
+    clip-path: none;
+  }
+
+  .chart-dot--sonar,
+  .chart-dot--sonar::before,
+  .chart-dot--sonar::after {
+    animation: none;
+    opacity: 1;
+  }
+
+  /* the sonar rings are pure decoration — with motion off, drop them */
+  .chart-dot--sonar::before,
+  .chart-dot--sonar::after {
+    display: none;
+  }
+
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   Tiles de Performance — la cascada de Orion.
+   `perf-tile-enter 0.72s cubic-bezier(0.22,1,0.36,1) both`, escalonada
+   145ms y arrancando a los 280ms (portfolio.html:1676 y 7894). El easing
+   ya estaba aquí como --ease-enter: salió de ahí.
+
+   `both` y no `forwards`: sin el fill hacia atrás las tiles parpadean a
+   opacidad 1 antes de que les llegue su turno.
+   ============================================================ */
+@keyframes tile-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tile-enter {
+  animation: tile-enter 720ms var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-enter {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Calendario de rentabilidades — medidas y efectos de Orion.
+   Celda de 50px, radio 3px, 2px de separación entre celdas
+   (portfolio.html:1235 y 1285). La entrada es `mhCellIn 0.38s`
+   escalonada por celda y topada a 900ms, para que una tabla de
+   ocho años no tarde ocho segundos en aparecer.
+   ============================================================ */
+@keyframes hm-cell-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hm-cell-in {
+  animation: hm-cell-in 380ms var(--ease-enter) both;
+}
+
+/* El anillo del sign también al pasar por encima, no solo al fijar:
+   `.mh-td[data-sign="pos"]:hover { box-shadow: inset 0 0 0 2px }`. */
+@media (hover: hover) {
+  .hm-cell--live:hover > span {
+    box-shadow: inset 0 0 0 2px var(--row-tone, var(--border-strong));
+  }
+}
+
+/* La columna del mes en curso y la fila del año en curso llevan un lavado
+   verde muy tenue: 0.028 de alpha en Orion, suficiente para encontrarlas
+   sin que compitan con el dato. */
+.hm-now {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--pos) 4%, transparent),
+    color-mix(in srgb, var(--pos) 4%, transparent)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-cell-in {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Atribución — la lista de contribuidores.
+   `atrdRowIn` entra desde la izquierda, no desde abajo como el resto
+   de la app: es una lista ordenada por tamaño y el barrido lateral
+   la lee de arriba abajo (portfolio.html:1053).
+
+   El filo del hover va en la propia fila con `inset 2px 0 0` y no en
+   su primer hijo, que es como lo hace `.row-hoverable`. En una
+   retícula el primer hijo es el número de orden y el filo quedaría
+   pegado a él, que es exactamente el fallo que tuvo Income.
+   ============================================================ */
+@keyframes atr-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.atr-row {
+  box-shadow: inset 2px 0 0 transparent;
+  transition:
+    box-shadow 120ms var(--ease-work),
+    background 100ms var(--ease-work);
+  animation: atr-row-in 450ms var(--ease-enter) both;
+}
+
+@media (hover: hover) {
+  .atr-row:hover {
+    background: color-mix(in srgb, var(--alpha) 5%, transparent);
+    box-shadow: inset 2px 0 0 var(--row-tone, var(--border-strong));
+  }
+}
+
+/* Orion desvanece el final de la lista para decir que hay más, y quita el
+   desvanecido al llegar abajo. Sin eso, una lista con scroll parece
+   terminada justo donde la corta el contenedor. */
+.atr-fade::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 64px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--surface));
+  transition: opacity 200ms var(--ease-work);
+}
+
+.atr-fade--end::after {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atr-row {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Tooltip del gráfico — el de Orion (portfolio.html:6714).
+   Tarjeta flotante junto al punto, no una etiqueta pegada al eje:
+   así se lee sin apartar la vista de la línea.
+
+   `letter-spacing: -0.02em` de la cifra NO se copia: cero tracking
+   negativo en números es estándar de Alpha Tracker.
+   ============================================================ */
+.chart-tt {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  min-width: 168px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--alpha) 20%, transparent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(145deg, rgba(10, 18, 38, 0.97), rgba(8, 14, 30, 0.99));
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(77, 124, 255, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+.chart-tt-date {
+  margin-bottom: 8px;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.chart-tt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chart-tt-row:last-child {
+  margin-bottom: 0;
+}
+
+.chart-tt-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.chart-tt-lbl {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.chart-tt-val {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Cifras que laten cuando llega un precio nuevo.
+   El fondo se enciende de golpe y se apaga por transición: un
+   latido, no una animación continua. Con precios cada minuto,
+   cualquier cosa más larga se convierte en ruido de fondo.
+   ============================================================ */
+.tick {
+  border-radius: 4px;
+  padding: 0 3px;
+  margin: 0 -3px;
+  transition: background-color 700ms var(--ease-work);
+}
+
+.tick--up,
+.tick--down {
+  /* Sin transición al encender: el golpe es instantáneo y sólo el
+     apagado se desvanece. */
+  transition: none;
+}
+
+.tick--up {
+  background: color-mix(in srgb, var(--pos) 20%, transparent);
+}
+
+.tick--down {
+  background: color-mix(in srgb, var(--neg) 20%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    transition: none;
+  }
+
+  .tick--up,
+  .tick--down {
+    background: transparent;
+  }
+}
+
+/* ============================================================
+   Deslizadores — el área que responde al dedo no es la que se ve.
+   El input medía 6px de alto (h-1.5): con ratón apuntas y aciertas,
+   con el dedo tienes que aterrizar en una banda de 6 píxeles. Ahora
+   la caja mide 44 —el mínimo que pide Apple— y la barrita se sigue
+   pintando fina, así que el dibujo no cambia.
+   ============================================================ */
+.range-touch {
+  height: 44px;
+  background: transparent;
+}
+
+/* El navegador centra la pista dentro de la caja, así que basta con
+   decirle lo alta que la queremos. */
+.range-touch::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.range-touch::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* ============================================================
+   Cabecera de la tabla de posiciones (PositionsTable)
+   Titulo, insignia con el numero de posiciones, un resumen vivo
+   (cuantas suben y cuantas bajan) y un buscador con atajo `/`.
+   El ambar es la firma: un hilo de luz arriba, la insignia y el
+   aro del buscador. Verde y rojo siguen siendo solo rendimiento.
+   ============================================================ */
+.pos-head {
+  position: relative;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--alpha) 6%, transparent),
+    transparent 85%
+  );
+}
+.pos-head::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--alpha) 55%, transparent) 50%,
+    transparent
+  );
+}
+
+.pos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--alpha) 32%, transparent);
+  background: var(--alpha-dim);
+  color: var(--alpha);
+  font-family: var(--font-display, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--alpha) 14%, transparent);
+}
+
+.pos-search {
+  position: relative;
+  width: 11.5rem;
+  transition: width var(--dur-pill) var(--ease-work);
+}
+.pos-search:focus-within,
+.pos-search[data-lleno="true"] {
+  width: 16rem;
+}
+.pos-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 34px 0 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  font-size: 13px;
+  color: var(--text);
+  transition:
+    border-color 160ms var(--ease-work),
+    box-shadow 160ms var(--ease-work),
+    background-color 160ms var(--ease-work);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pos-search input::-webkit-search-cancel-button,
+.pos-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pos-search input::placeholder {
+  color: var(--text-dim);
+}
+.pos-search input:focus,
+.pos-search input:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--alpha) 55%, transparent);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow: 0 0 0 3px var(--alpha-dim);
+}
+.pos-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  pointer-events: none;
+  transition: color 160ms var(--ease-work);
+}
+.pos-search:focus-within .pos-search-icon {
+  color: var(--alpha);
+}
+.pos-kbd {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-family: var(--font-display, inherit);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-work);
+}
+.pos-search:focus-within .pos-kbd {
+  opacity: 0;
+}
+.pos-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: var(--text-dim);
+  transition:
+    color 120ms var(--ease-work),
+    background-color 120ms var(--ease-work);
+}
+@media (hover: hover) {
+  .pos-clear:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+}
+@media (max-width: 639px) {
+  .pos-search,
+  .pos-search:focus-within,
+  .pos-search[data-lleno="true"] {
+    width: 100%;
+  }
+  .pos-kbd {
+    display: none;
+  }
+}
+
+/* Interruptor de modo de la cabecera de columnas: un boton con aspecto de
+   boton, no una palabra suelta con una flechita. */
+.pos-modo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  color: var(--text);
+  transition:
+    border-color 160ms var(--ease-work),
+    background-color 160ms var(--ease-work),
+    box-shadow 160ms var(--ease-work);
+}
+@media (hover: hover) {
+  .pos-modo:hover {
+    border-color: color-mix(in srgb, var(--alpha) 50%, transparent);
+    background: var(--alpha-dim);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--alpha) 12%, transparent);
+  }
+}
+/* La regla global de foco pone radio 4px a todo boton enfocado. */
+.pos-modo:focus-visible {
+  border-radius: 8px;
+}
+.pos-clear:focus-visible {
+  border-radius: 7px;
+}
+.pos-modo-icono {
+  width: 12px;
+  height: 12px;
+  color: var(--alpha);
+  transition: transform var(--dur-pill) var(--ease-work);
+}
+
+/* ============================================================
+   Objetivos táctiles — solo donde hay dedos.
+   `pointer: coarse` es cierto en un móvil y falso con ratón, así
+   que el escritorio no cambia ni un píxel. Apple pide 44pt: es la
+   huella con la que un dedo toca de forma fiable, y por debajo se
+   falla el tiro — le das a P&L queriendo darle a Value.
+   ============================================================ */
+@media (pointer: coarse) {
+  /* Solo la altura minima. Un boton ya centra su contenido, y forzarle
+     display a un <input> lo rompe. */
+  .tap-44 {
+    min-height: 44px;
+  }
+}
+
+/* ============================================================
+   Paleta de comandos (Ctrl+K) y su boton de la cabecera.
+   El boton va CONCORDE al buscador de Positions (misma altura, radio, borde y
+   fondo). El dialogo usa los tokens de siempre: --ease-enter para lo que
+   aparece (el propio `.menu-in` de la caja), --ease-work para colores, y el filo
+   ambar de 2px en la fila activa que ya llevan las filas de atribucion.
+   ============================================================ */
+.pal-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ease-work),
+    background-color 160ms var(--ease-work),
+    color 160ms var(--ease-work);
+}
+.pal-btn-lupa {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--text-dim);
+  transition: color 160ms var(--ease-work);
+}
+@media (hover: hover) {
+  .pal-btn:hover {
+    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    color: var(--text);
+  }
+  .pal-btn:hover .pal-btn-lupa {
+    color: var(--alpha);
+  }
+}
+/* La regla global de foco pone radio 4px a todo boton enfocado. */
+.pal-btn:focus-visible {
+  border-radius: 10px;
+}
+/* En movil solo la lupa: no hay teclado que anunciar. */
+@media (max-width: 639px), (pointer: coarse) {
+  .pal-btn {
+    justify-content: center;
+    min-width: 36px;
+    padding: 0;
+  }
+  .pal-btn-texto,
+  .pal-btn-atajo {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .pal-btn {
+    min-width: 44px;
+  }
+}
+
+.pal-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-family: var(--font-display, inherit);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-dim);
+}
+button.pal-kbd:focus-visible {
+  border-radius: 6px;
+}
+
+@keyframes pal-velo-in {
+  from {
+    opacity: 0;
+  }
+}
+.pal-velo {
+  background: rgba(5, 7, 12, 0.62);
+  backdrop-filter: blur(3px);
+  animation: pal-velo-in 160ms var(--ease-work) both;
+}
+.pal-lupa {
+  color: var(--text-dim);
+  transition: color 160ms var(--ease-work);
+}
+.pal-cabecera:focus-within .pal-lupa {
+  color: var(--alpha);
+}
+/* La caja no lleva aro propio: la lupa ambar y la linea de debajo ya dicen que
+   esta enfocada (el aro global de input pondria un marco dentro del dialogo). */
+.pal-entrada,
+.pal-entrada:focus-visible {
+  outline: none;
+  border: 0;
+}
+.pal-op {
+  transition:
+    background-color 120ms var(--ease-work),
+    box-shadow 120ms var(--ease-work);
+}
+.pal-op[data-activo="true"] {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 2px 0 0 var(--alpha);
+}
+/* Hay mas filas debajo: la lista se difumina, y deja de hacerlo al llegar al final. */
+.pal-lista[data-mas="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+.pal-pie {
+  display: flex;
+}
+@media (max-width: 639px), (pointer: coarse) {
+  .pal-pie {
+    display: none;
+  }
+}
+
+/* El estado del mercado de la cabecera: texto que se puede pulsar. Sin marco hasta
+   que se le acerca el raton o esta abierto. */
+.mkt-chip {
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ease-work),
+    background-color 160ms var(--ease-work);
+}
+@media (hover: hover) {
+  .mkt-chip:hover {
+    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+}
+.mkt-chip[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.mkt-chip:focus-visible {
+  border-radius: 8px;
+}
+
+/* ============================================================
+   Selector de cartera (AccountTabs)
+   Una pildora con el logo de la entidad; al pulsarla las demas
+   cuentas salen hacia la derecha, en la misma linea, escalonadas.
+   Si no caben, panel desde abajo. Todo con las curvas de siempre:
+   --ease-enter para lo que aparece, --ease-work para anchos.
+   ============================================================ */
+.cta-pildora {
+  transition:
+    border-color 240ms var(--ease-work),
+    background 240ms var(--ease-work),
+    transform 120ms var(--ease-work);
+}
+.cta-pildora:hover {
+  background: var(--surface-2);
+}
+.cta-pildora:active {
+  transform: scale(0.98);
+}
+.cta-pildora[aria-expanded="true"] {
+  border-color: rgba(229, 183, 105, 0.45);
+}
+.cta-chev {
+  transition:
+    transform 340ms var(--ease-enter),
+    color 240ms var(--ease-work);
+}
+.cta-pildora[aria-expanded="true"] .cta-chev {
+  transform: rotate(180deg);
+  color: var(--alpha);
+}
+/* Los logos se pliegan de tres a uno: el ancho y la opacidad, no un salto. */
+.cta-logo {
+  transition:
+    width 340ms var(--ease-work),
+    opacity 260ms var(--ease-work);
+}
+.cta-logo-in {
+  transition: transform 340ms var(--ease-work);
+}
+.cta-nombre {
+  animation: cta-nombre-in 240ms var(--ease-enter) both;
+}
+@keyframes cta-nombre-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* Plegados: invisibles, sin clics y fuera del orden de tabulador. `visibility`
+   espera a que termine el fundido para no cortarlo. */
+.cta-chips {
+  pointer-events: none;
+}
+.cta[data-abierto="true"] .cta-chips {
+  pointer-events: auto;
+}
+.cta-chip {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-14px) scale(0.96);
+  transform-origin: left center;
+  transition:
+    opacity 160ms var(--ease-work),
+    transform 160ms var(--ease-work),
+    visibility 0s linear 160ms,
+    border-color 200ms var(--ease-work),
+    background 200ms var(--ease-work),
+    color 200ms var(--ease-work);
+}
+.cta[data-abierto="true"] .cta-chip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 340ms var(--ease-enter) calc(var(--i) * 40ms),
+    transform 340ms var(--ease-enter) calc(var(--i) * 40ms),
+    visibility 0s linear 0s,
+    border-color 200ms var(--ease-work),
+    background 200ms var(--ease-work),
+    color 200ms var(--ease-work);
+}
+.cta-chip:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.cta[data-abierto="true"] .cta-chip:active {
+  transform: scale(0.97);
+}
+
+/* Panel (movil o hueco corto). Siempre montado para que suba y baje con
+   transicion; cerrado, ni se ve ni recibe clics. */
+.cta-velo {
+  background: rgba(5, 7, 12, 0.62);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-work);
+}
+.cta-hoja {
+  visibility: hidden;
+  transform: translateY(102%);
+  transition:
+    transform 420ms var(--ease-enter),
+    visibility 0s linear 420ms;
+}
+.cta-panel[data-abierto="true"] .cta-velo {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cta-panel[data-abierto="true"] .cta-hoja {
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 420ms var(--ease-enter),
+    visibility 0s linear 0s;
+}
+.cta-fila {
+  transition: background 200ms var(--ease-work);
+}
+.cta-fila:hover {
+  background: var(--surface-2);
+}
+.cta-tick {
+  transition:
+    opacity 200ms var(--ease-work),
+    transform 300ms var(--ease-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-pildora,
+  .cta-chev,
+  .cta-logo,
+  .cta-logo-in,
+  .cta-chip,
+  .cta-velo,
+  .cta-hoja,
+  .cta-tick {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .cta-nombre {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   "Add transaction" (cuentas manuales), junto al buscador de Positions.
+   Va CONCORDE al buscador: misma altura (36px), mismo radio, mismo borde y
+   mismo fondo; texto 13px de peso medio en --text-muted. Lo unico ambar es el
+   cuadradito del "+", que es lo que lo distingue como accion (la firma de la
+   app, nunca verde: eso es rendimiento). Antes era un bloque ambar en negrita y
+   pesaba mas que el titulo "Positions".
+   En movil se queda en el "+" (44px, objetivo tactil) y el estado en un punto.
+   ============================================================ */
+.add-tx {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  animation: add-tx-in var(--dur-enter) var(--ease-enter) both;
+  transition:
+    border-color 160ms var(--ease-work),
+    background-color 160ms var(--ease-work),
+    color 160ms var(--ease-work),
+    box-shadow 160ms var(--ease-work),
+    transform 120ms var(--ease-work);
+}
+.add-tx:hover {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--text);
+}
+.add-tx:active {
+  transform: scale(0.97);
+}
+.add-tx:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--alpha) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--alpha-dim);
+}
+.add-tx-plus {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--alpha-dim);
+  color: var(--alpha);
+  transition:
+    transform 340ms var(--ease-enter),
+    background-color 160ms var(--ease-work),
+    color 160ms var(--ease-work);
+}
+.add-tx-plus svg {
+  width: 12px;
+  height: 12px;
+}
+.add-tx:hover .add-tx-plus {
+  transform: rotate(90deg);
+  background: var(--alpha);
+  color: #1a1408;
+}
+/* Estado de lo ultimo apuntado: separado por una raya fina, como un sufijo. */
+.add-tx-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 2px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.add-tx-punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--alpha);
+  flex: none;
+}
+.add-tx[data-estado="pendiente"] .add-tx-punto {
+  animation: add-tx-latido 1.6s var(--ease-work) infinite;
+}
+.add-tx[data-estado="rechazado"] .add-tx-punto {
+  background: var(--neg);
+}
+.add-tx[data-estado="rechazado"] .add-tx-estado {
+  color: var(--neg);
+}
+@keyframes add-tx-latido {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(229, 183, 105, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(229, 183, 105, 0);
+  }
+}
+@keyframes add-tx-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+@media (max-width: 639px) {
+  .add-tx {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .add-tx-plus {
+    width: 26px;
+    height: 26px;
+  }
+  .add-tx-texto {
+    display: none;
+  }
+  .add-tx-estado {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .add-tx-punto {
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .add-tx,
+  .add-tx-punto {
+    animation: none !important;
+  }
+  .add-tx-plus {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   Tira de mercado — los indices en vivo, pegada al techo.
+   Solo existe con la bolsa abierta (ver lib/tira.ts). La pagina
+   reserva su sitio con `--tira-h`, una propiedad REGISTRADA: asi
+   la transicion de la variable anima el padding de la pagina, la
+   altura de la tira y el menu lateral a la vez, y abrir o cerrar
+   la bolsa no da un tiron.
+   ============================================================ */
+@property --tira-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.pagina-tira {
+  padding-top: var(--tira-h);
+  transition: --tira-h 320ms var(--ease-work);
+}
+
+.pagina-tira[data-tira="abierta"] {
+  --tira-h: 28px;
+}
+
+.tira {
+  position: fixed;
+  /* Debajo del notch en la app instalada; en escritorio es 0. */
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  height: var(--tira-h);
+  overflow: hidden;
+  background: #000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* La etiqueta fija de la izquierda: tapa la pista y la funde con un degradado. */
+.tira-live {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0 22px 0 14px;
+  background: linear-gradient(90deg, #000 78%, transparent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tira-ventana {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  /* Los extremos se difuminan: los indices entran y salen, no se cortan. */
+  mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 48px), transparent 100%);
+}
+
+.tira-pista {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  /* ~45 px por segundo con seis indices: se lee sin perseguirlo. */
+  animation: tira-corre calc(var(--n, 6) * 8s) linear infinite;
+  will-change: transform;
+}
+
+/* Cuatro copias, se desplaza la mitad (dos): sin salto al cerrar el bucle. */
+@keyframes tira-corre {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (hover: hover) {
+  .tira:hover .tira-pista {
+    animation-play-state: paused;
+  }
+}
+
+.tira-grupo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.tira-item {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  white-space: nowrap;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  transition: opacity 300ms var(--ease-work);
+}
+
+/* Una bolsa que ya cerro, con otras todavia abiertas: se queda en su ultimo cierre, atenuada. */
+.tira-item--cerrado {
+  opacity: 0.5;
+}
+
+.tira-nombre {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.tira-nivel {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tira-cambio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tira-cambio > span {
+  font-size: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-tira {
+    transition: none;
+  }
+  .tira-pista {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   "Group by" de Distribution (AgruparPor): iconos en una pildora; el activo
+   se abre con su nombre. Misma caja que el buscador y Add transaction.
+   ============================================================ */
+.agr {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+.agr-marca {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  border-radius: 7px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.agr[data-listo="true"] .agr-marca {
+  transition:
+    transform var(--dur-pill) var(--ease-snap),
+    width var(--dur-pill) var(--ease-snap);
+}
+.agr-op {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 7px;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: color 200ms var(--ease-work);
+}
+.agr-op:hover {
+  color: var(--text-muted);
+}
+.agr-op[aria-checked="true"] {
+  color: var(--text);
+}
+.agr-op svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: color 200ms var(--ease-work);
+}
+.agr-op[aria-checked="true"] svg {
+  color: var(--alpha);
+}
+.agr-op:focus-visible {
+  border-radius: 7px;
+}
+.agr-nombre {
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 300ms var(--ease-work),
+    margin-left 300ms var(--ease-work),
+    opacity 200ms var(--ease-work);
+}
+.agr-op[aria-checked="true"] .agr-nombre {
+  max-width: 80px;
+  margin-left: 6px;
+  opacity: 1;
+}
+.agr-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ease-work),
+    transform 160ms var(--ease-work);
+}
+.agr-op:hover .agr-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 250ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agr-marca,
+  .agr-nombre,
+  .agr-tip {
+    transition: none !important;
+  }
+}

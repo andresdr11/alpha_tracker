@@ -1,0 +1,29 @@
+name: Broker request
+description: Ask for support for another broker
+labels: [broker]
+body:
+  - type: input
+    id: broker
+    attributes:
+      label: Broker
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: How could it connect?
+      options:
+        - It is listed by SnapTrade
+        - It exports a statement (CSV/Excel/PDF)
+        - Neither / I do not know
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else (never paste a real statement; describe its columns instead)
+  - type: markdown
+    attributes:
+      value: |
+        Writing the importer yourself is the fastest route: see `docs/anadir-un-broker.md`.
+        The engine does not need to change.

@@ -1,0 +1,8 @@
+# Pipeline de sync (GitHub Actions): analytics.ipynb + push a Supabase.
+# El notebook lo ejecuta tools/correr_notebook.py, sin Jupyter. Para abrirlo en
+# VS Code: pip install ipykernel.
+snaptrade==1.1.0
+supabase==2.31.0
+requests>=2.31
+python-dotenv>=1.0
+tzdata>=2024.1

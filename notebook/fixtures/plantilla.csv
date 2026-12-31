@@ -1,0 +1,9 @@
+fecha;operacion;isin;ticker;nombre;unidades;precio;importe;moneda;comision
+2024-01-10;ingreso;;;Ingreso inicial;;;1.000,00;EUR;
+2024-01-15;compra;IE00B03HCZ61;;Fondo de ejemplo;10,5;40,00;-420,00;EUR;
+2024-02-01;compra;US0378331005;AAPL;Accion de ejemplo;2;150,00;-302,00;USD;2,00
+2024-03-01;venta;IE00B03HCZ61;;Fondo de ejemplo;0,5;44,00;22,00;EUR;
+2024-03-20;dividendo;US0378331005;AAPL;Accion de ejemplo;;;1,50;USD;
+2024-03-20;retencion;US0378331005;AAPL;Accion de ejemplo;;;-0,22;USD;
+2024-04-01;compra;IE00B03HCZ61;;Fondo de ejemplo;1;41,00;-41,00;EUR;
+2024-04-01;compra;IE00B03HCZ61;;Fondo de ejemplo;1;41,00;-41,00;EUR;

@@ -1,0 +1,276 @@
+name: Daily Portfolio Sync
+
+# Corre el pipeline (SnapTrade -> notebook -> Supabase) una vez al día.
+# Mantiene los datos frescos sin ejecutar nada a mano y, de paso, evita que el
+# proyecto Supabase (free tier) se pause por inactividad.
+on:
+  schedule:
+    # Cada 6h, para que al abrir la app en el movil los datos ya esten frescos
+    # y el auto-sync del cliente casi nunca tenga que dispararse.
+    - cron: "0 5,11,17,23 * * *"
+    # Domingos de madrugada: rebuild completo. Es la autorreparacion del modo
+    # incremental — si algun dia antiguo quedo desalineado, aqui se reescribe.
+    - cron: "30 4 * * 0"
+  workflow_dispatch: # botón de ejecución manual en la pestaña Actions
+    inputs:
+      # A quien sincronizar. Vacio = a todos, que es lo que hace el cron.
+      # El boton "Sync now" de la app manda AQUI el usuario de la sesion: sin
+      # esto, cualquiera que lo pulsara disparaba llamadas a SnapTrade sobre
+      # las cuentas de los demas, gastando su cuota y pudiendo provocarles un
+      # 429. Con un solo usuario no se notaba; con dos es de otro.
+      usuario:
+        description: "user_id a sincronizar. Vacío = todos."
+        type: string
+        required: false
+        default: ""
+      mode:
+        description: "incremental = sólo escribe la cola reciente de las series; full = reescribe todo el histórico"
+        type: choice
+        options: [incremental, full]
+        default: incremental
+      verificar:
+        description: "Ademas, calcula otra vez desde cero y compara. Tarda el doble."
+        type: boolean
+        default: false
+
+# Evita solapes si un run tarda más de lo normal.
+concurrency:
+  group: portfolio-sync
+  cancel-in-progress: false
+
+jobs:
+  # A quien hay que sincronizar lo dice la base de datos, no un secreto del
+  # repositorio. Mientras la respuesta estuvo escrita en `secrets.SYNC_USER_ID`
+  # esto no era "el sync": era el sync de una persona, y meter a otra exigia
+  # editar la configuracion de GitHub.
+  #
+  # Sin instalar dependencias a proposito: el script usa solo la stdlib, asi
+  # que este job arranca en segundos en vez de pagar el install entero para
+  # leer una lista.
+  #
+  # El boton de la app ya dice a quien (y la ruta /api/sync ya ha comprobado su
+  # conexion; el notebook para si no la tiene), asi que ahi esta tarea se salta:
+  # eran entre 10 y 28 s esperando a que GitHub arrancara dos maquinas en fila.
+  # Los logs de un repositorio publico los lee cualquiera, y sus artefactos los
+  # baja cualquiera con sesion en GitHub. Aqui dentro pasa la cartera entera
+  # (`portfolio-data-*`, el notebook ejecutado): en un repositorio publico no se
+  # corre, se avisa. Es un job APARTE y no un paso de `usuarios` porque `usuarios`
+  # se salta cuando "Sync now" da un usuario concreto, y por ese camino no se
+  # comprobaria nada.
+  privado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refuse to run from a public repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          privado=$(gh api "repos/${{ github.repository }}" --jq '.private')
+          if [ "$privado" != "true" ]; then
+            echo "::error title=Public repository::This workflow publishes portfolio data as logs and artifacts, so it only runs in a PRIVATE repository. See docs/self-hosting.md."
+            exit 1
+          fi
+
+  usuarios:
+    needs: privado
+    if: ${{ !inputs.usuario }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lista: ${{ steps.consulta.outputs.usuarios }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Quien tiene un broker conectado
+        id: consulta
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python tools/usuarios_a_sincronizar.py
+
+  sync:
+    needs: [privado, usuarios]
+    if: ${{ !cancelled() && needs.privado.result == 'success' && (inputs.usuario || needs.usuarios.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      # Que a un usuario le falle el sync no puede dejar sin datos a los demas.
+      fail-fast: false
+      # SnapTrade y Yahoo tienen limites de peticiones compartidos entre
+      # usuarios: dos a la vez van sobrados, veinte serian un 429 garantizado.
+      max-parallel: 2
+      matrix:
+        usuario: ${{ inputs.usuario && fromJSON(format('["{0}"]', inputs.usuario)) || fromJSON(needs.usuarios.outputs.lista) }}
+    env:
+      # Manual: lo que se elija. Cron dominical: full. El resto: incremental.
+      SYNC_MODE: ${{ inputs.mode || (github.event.schedule == '30 4 * * 0' && 'full' || 'incremental') }}
+      # Lo que un sync le deja al siguiente: el historico de Yahoo y las huellas de
+      # lo que hay en Supabase. Si se pierde no pasa nada, ese sync lo hace todo.
+      ESTADO_DIR: ${{ github.workspace }}/.estado
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # El entorno entero, ya instalado y con el bytecode compilado. Con uv tambien
+      # habia que bajar uv, instalar 50 paquetes y compilarlos al importarlos en
+      # CADA sync. La version exacta de Python va en la clave porque el entorno
+      # enlaza a ese interprete.
+      - name: Python environment
+        id: venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('scripts/requirements.txt') }}
+
+      - name: Set up uv
+        if: steps.venv.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        if: steps.venv.outputs.cache-hit != 'true'
+        run: |
+          uv venv .venv --python "$(which python)"
+          uv pip install --python .venv/bin/python -r scripts/requirements.txt
+
+      - name: Use the environment
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: State left by the previous sync
+        uses: actions/cache/restore@v4
+        with:
+          path: .estado
+          key: estado-${{ matrix.usuario }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: estado-${{ matrix.usuario }}-
+
+      # Lo que la persona apunto a mano en la app ("Add transaction", MyInvestor)
+      # entra aqui, ANTES del notebook, para que este mismo sync lo calcule. La
+      # validacion esta en notebook/importadores/cola.py. Un movimiento rechazado
+      # no es un fallo del run (la app ensena el motivo), y un error de red tampoco
+      # puede impedir el sync de las demas cuentas: por eso `continue-on-error`.
+      - name: Apply movements typed in the app
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_USER_ID: ${{ matrix.usuario }}
+        run: python tools/aplicar_cola.py
+
+      # `continue-on-error`: el notebook ya NO decide por si solo si el run acaba
+      # en rojo. GitHub manda un correo por cada run en rojo, y hay un fallo que
+      # no es una averia: SnapTrade da el efectivo al instante y los movimientos
+      # con dias de retraso, asi que un ingreso para el sync (a proposito) hasta
+      # que el movimiento llega. Quien decide es el paso de abajo: espera
+      # conocida -> verde; cualquier otra causa -> rojo, como siempre.
+      - name: Run analytics notebook (SnapTrade pull + compute)
+        id: notebook
+        timeout-minutes: 15
+        continue-on-error: true
+        env:
+          # Ruta absoluta compartida notebook<->push: el notebook corre con cwd en
+          # notebook/, no en la raíz del repo.
+          PORTFOLIO_JSON_PATH: ${{ github.workspace }}/portfolio_data.json
+          SNAPTRADE_CLIENT_ID: ${{ secrets.SNAPTRADE_CLIENT_ID }}
+          SNAPTRADE_CONSUMER_KEY: ${{ secrets.SNAPTRADE_CONSUMER_KEY }}
+          # La credencial del usuario ya no viaja como secreto del repo: el
+          # notebook la busca en broker_connections a partir de SYNC_USER_ID.
+          # Es lo que permite que un dia esto recorra varios usuarios sin
+          # tocar la configuracion de GitHub.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_USER_ID: ${{ matrix.usuario }}
+          SNAPTRADE_ACCOUNT_ID: ${{ secrets.SNAPTRADE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          # Se guarda el log porque el fallo hay que poder contarselo al usuario
+          # dentro de la app, no solo dejarlo aqui.
+          python tools/correr_notebook.py notebook/analytics.ipynb notebook/analytics_executed.ipynb 2>&1 | tee notebook_run.log
+
+      # Sin esto un fallo del notebook no deja rastro en sync_runs: la app
+      # seguiria mostrando el ultimo sync correcto, y "Sync now" esperaria seis
+      # minutos a una fila que nunca llega.
+      # Sale con codigo 1 salvo en la espera conocida (ver record_failure.py).
+      # `failure()` solo cubre los pasos de ANTES (instalar, pruebas): con
+      # continue-on-error el fallo del notebook no cuenta como fallo del job.
+      - name: Record the failure where the app can see it
+        if: failure() || steps.notebook.outcome == 'failure'
+        env:
+          SYNC_SOURCE: ${{ github.event_name == 'schedule' && 'cron' || 'manual' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_USER_ID: ${{ matrix.usuario }}
+        run: python scripts/record_failure.py
+
+      # Solo si el notebook TERMINO bien. Con continue-on-error el job sigue
+      # "vivo" tras un fallo suyo, y sin esta condicion se empujaria a Supabase
+      # un portfolio_data.json que no existe o esta a medias.
+      - name: Push data to Supabase
+        id: push
+        if: steps.notebook.outcome == 'success'
+        env:
+          PORTFOLIO_JSON_PATH: ${{ github.workspace }}/portfolio_data.json
+          SYNC_SOURCE: cron
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_USER_ID: ${{ matrix.usuario }}
+        run: python -u scripts/push_to_supabase.py
+
+      # Una entrada nueva por sync (las de Actions no se sobrescriben; las viejas
+      # caducan solas). Solo si se escribio: las huellas describen lo escrito.
+      - name: Save the state for the next sync
+        if: steps.push.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .estado
+          key: estado-${{ matrix.usuario }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Donde se han ido los segundos, en el log y sin bajar el artefacto.
+      - name: Profile the notebook
+        if: always()
+        continue-on-error: true
+        run: python tools/perfil.py notebook/analytics_executed.ipynb
+
+      # A peticion: el mismo notebook sin nada guardado, y diff punto a punto. No
+      # escribe en Supabase. Es la prueba de que incremental == completo.
+      - name: Compare with a full recalculation
+        if: inputs.verificar && steps.push.outcome == 'success'
+        env:
+          SYNC_MODE: full
+          ESTADO_DIR: ""
+          PORTFOLIO_JSON_PATH: ${{ runner.temp }}/completo.json
+          SNAPTRADE_CLIENT_ID: ${{ secrets.SNAPTRADE_CLIENT_ID }}
+          SNAPTRADE_CONSUMER_KEY: ${{ secrets.SNAPTRADE_CONSUMER_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_USER_ID: ${{ matrix.usuario }}
+          SNAPTRADE_ACCOUNT_ID: ${{ secrets.SNAPTRADE_ACCOUNT_ID }}
+        run: |
+          python tools/correr_notebook.py notebook/analytics.ipynb
+          python tools/comparar.py portfolio_data.json "$PORTFOLIO_JSON_PATH"
+
+      - name: Upload generated data (debug artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          # Uno por usuario: con un nombre fijo, la segunda tarea de la
+          # matriz falla al subir el suyo.
+          name: portfolio-data-${{ matrix.usuario }}
+          # El notebook ejecutado lleva lo que imprimió cada celda y su tiempo.
+          path: |
+            portfolio_data.json
+            notebook_run.log
+            **/analytics_executed.ipynb
+          if-no-files-found: ignore
+          retention-days: 7

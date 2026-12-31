@@ -1,0 +1,7 @@
+fecha;operacion;isin;ticker;nombre;unidades;importe;moneda;precio;comision;nota
+05/03/2026;ingreso;;;Aportacion inicial;;5.000,00;EUR;;;
+2026-03-10;compra;ES0165265002;MYNQ100;Fondo de ejemplo A;1.000,5;1.500,00;EUR;;;
+2026-04-02;compra;LU0996182563;;Fondo de ejemplo B;4;1.100,00;EUR;275,00;;
+2026-05-01;interes;;;Intereses cuenta;;3,20;EUR;;;
+2026-05-15;retirada;;;Transferencia a otro banco;;500,00;EUR;;;
+2026-05-31;control;;;;;1.903,20;EUR;;;saldo que ensena la app

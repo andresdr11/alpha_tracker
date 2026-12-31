@@ -132,6 +132,7 @@ The app shows why a sync failed; the full log is in the **Actions** tab.
 |---|---|
 | "Public repository" | Make the repository private. |
 | "permission denied for table" | The database is missing its permissions: run `supabase/migrations/0020_permisos.sql`. |
+| A "Supabase secrets" error | It names the secret that is missing or wrong. Fix it in step 4 and run the workflow again. |
 | "Invalid API key" or "Invalid JWT" | Values 1 and 3 in GitHub, or 1, 2 and 3 in Vercel, are not from the same project. In Vercel, redeploy after changing one. |
 | "No hay ninguna conexion de broker activa" | Nobody has connected a broker yet: step 6. |
 | The rebuilt value deviates, or a movement is missing | On purpose: a recent deposit or trade has not reached SnapTrade yet (1 to 2 days). Wait. If it lasts longer, see [`runbook.md`](runbook.md). |

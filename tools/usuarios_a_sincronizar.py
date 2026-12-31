@@ -25,7 +25,13 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'notebook'))
-from supabase_rest import cabeceras  # noqa: E402
+from supabase_rest import cabeceras, que_falla  # noqa: E402
+
+
+def _aviso(texto):
+    """Un error que GitHub ensena arriba del run, sin tener que abrir el log."""
+    print(f'::error title=Supabase secrets::{texto} See step 4 of docs/self-hosting.md.')
+    return 1
 
 
 def usuarios_con_broker():
@@ -60,12 +66,23 @@ def usuarios_con_broker():
 
 
 def main():
+    mal = que_falla(os.environ.get('NEXT_PUBLIC_SUPABASE_URL'),
+                    os.environ.get('SUPABASE_SERVICE_ROLE_KEY'))
+    if mal:
+        return _aviso(mal)
     try:
         usuarios = usuarios_con_broker()
     except urllib.error.HTTPError as e:
+        if e.code == 401:
+            return _aviso('Supabase rejects the key in SUPABASE_SERVICE_ROLE_KEY: '
+                          'it is wrong, or from another project.')
         print(f'Supabase respondio {e.code} al listar broker_connections: '
               f'{e.read()[:200]!r}', file=sys.stderr)
         return 1
+
+    except urllib.error.URLError as e:
+        return _aviso(f'Could not reach the project in NEXT_PUBLIC_SUPABASE_URL ({e.reason}): '
+                      'the URL is wrong, or the free project is paused.')
 
     # El boton de la app dice a quien sincronizar, pero se comprueba contra la
     # tabla en vez de creerselo: un id que llegue por el input y no tenga

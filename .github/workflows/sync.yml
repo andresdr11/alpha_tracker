@@ -129,7 +129,7 @@ jobs:
       # enlaza a ese interprete.
       - name: Python environment
         id: venv
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .venv
           key: venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('scripts/requirements.txt') }}
@@ -148,7 +148,7 @@ jobs:
         run: echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
       - name: State left by the previous sync
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .estado
           key: estado-${{ matrix.usuario }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -231,7 +231,7 @@ jobs:
       - name: Save the state for the next sync
         if: steps.push.outcome == 'success'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .estado
           key: estado-${{ matrix.usuario }}-${{ github.run_id }}-${{ github.run_attempt }}
